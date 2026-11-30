@@ -296,7 +296,7 @@ where $\text{cste} = \sum_{i=1}^n \ln(y_i!)$.
 
 Thus the deviance equals
 
-:::{style="font-size: 80%;"}
+:::{style="font-size: 70%;"}
 ::: {.square-def}
 $$D = 2(L_{\text{sat}} - L_{\text{mod}}) = 2\sum_x \left[y_x \ln\left(\frac{y_x}{n_x \lambda_{\hat{\beta}}(x)}\right) - (y_x - n_x \lambda_{\hat{\beta}}(x))\right]$$
 :::
@@ -305,17 +305,13 @@ $$D = 2(L_{\text{sat}} - L_{\text{mod}}) = 2\sum_x \left[y_x \ln\left(\frac{y_x}
 
 . . .
 
-[If a constant is in the model]{style="background-color: yellow;"} (one coordinate of $x$ equals $1$), we have from the likelihood equations $\sum_x y_x = \sum_x n_x \lambda_{\hat{\beta}}(x)$ and then
+[If a constant is in the model]{style="background-color: yellow;"} (one coordinate of $x$ equals $1$), the likelihood equations give $\sum_x y_x = \sum_x \hat{y}_x$, where $\hat{y}_x = n_x \lambda_{\hat{\beta}}(x)$ are the expected theoretical counts, and then
 
 :::{style="font-size: 80%;"}
 ::: {.square-def}
 $$D = 2\sum_x y_x \ln\left(\frac{y_x}{\hat{y}_x}\right)$$
 :::
 :::
-
-
-
-where $\hat{y}_x = n_x \lambda_{\hat{\beta}}(x)$ are the expected theoretical counts.
 
 
 ## Validation: Deviance Test
@@ -332,11 +328,7 @@ If [model 2 has $q$ fewer]{style="background-color: yellow;"} parameters compare
 $$D_2 - D_1 = 2(L_1 - L_2) \xrightarrow{L} \chi^2_q$$
 :::
 
-Rejection region at level $\alpha$:
-
-::: {.square-def}
-$$\text{CR}_\alpha = \{D_2 - D_1 > \chi^2_q(1-\alpha)\}$$
-:::
+Rejection region at level $\alpha$: [$\text{CR}_\alpha = \{D_2 - D_1 > \chi^2_q(1-\alpha)\}$]{style="background-color: lightblue;"}
 
 
 
@@ -401,6 +393,7 @@ where $\hat{P}(Y = k|X = x_i)$ is the poisson distribution $\mathcal P(\lambda_{
 
 Number of plant species recorded on a plot according to soil pH (Neutral, Acidic or Basic) and biomass collected.
 
+:::{style="font-size: 80%;"}
 | Species | pH | Biomass |
 |---------|-----|---------|
 | 14 | low | 3.538 |
@@ -408,6 +401,8 @@ Number of plant species recorded on a plot according to soil pH (Neutral, Acidic
 | 36 | high | 7.242 |
 | 20 | mid | 3.216 |
 | ... | ... | ... |
+:::
+
 . . .
 
 We want to model $Y =$ "Species" as a [function of pH and Biomass]{style="background-color: yellow;"}.
@@ -446,7 +441,7 @@ AIC: 526.43
 
 Thus, the average number of species, given pH and Biomass, is estimated as
 
-:::{style="font-size: 80%;"}
+:::{style="font-size: 72%;"}
 [$\lambda_{\hat{\beta}}(\text{pH}, \text{Biomass}) = \exp(3.85 - 1.14 \mathbf{1}_{\text{pH=low}} - 0.45 \mathbf{1}_{\text{pH=mid}} - 0.13 \text{Biomass})$]{style="background-color: lightblue;"}
 :::
 
@@ -528,7 +523,7 @@ $RR(\text{acidic}, \text{basic}) = \exp(-0.82 - 0.16\text{Bm})$
 :::
 
 ::: {style="text-align: center;"}
-![](../images/biomass_interraction.png){width=40%}
+![](../images/biomass_interraction.png){width=33%}
 :::
 
 
@@ -539,7 +534,7 @@ $RR(\text{acidic}, \text{basic}) = \exp(-0.82 - 0.16\text{Bm})$
 Predicted mean counts $\hat{y}_i = \lambda_{\hat{\beta}}(\text{pH}_i, \text{Biomass}_i)$ as a function of observed counts $y_i$.
 
 ::: {style="text-align: center;"}
-![](../images/species_prediction.png){width=40%}
+![](../images/species_prediction.png){width=37%}
 :::
 
 
@@ -553,7 +548,7 @@ Predicted mean counts $\hat{y}_i = \lambda_{\hat{\beta}}(\text{pH}_i, \text{Biom
 
 
 ::: {style="text-align: center;"}
-![](../images/prediction_by_ph.png){width=40%}
+![](../images/prediction_by_ph.png){width=38%}
 :::
 
 **Black**: pH=basic; **Green**: pH=neutral; **Red**: pH=acidic
@@ -567,7 +562,7 @@ Histogram: empirical distribution\
 Points: predicted distribution
 
 ::: {style="text-align: center;"}
-![](../images/distribution_species.png){width=50%}
+![](../images/distribution_species.png){width=46%}
 :::
 
 # Overdispersion
@@ -808,11 +803,7 @@ AIC: 516.39
 
 . . .
 
-$\hat{\theta} = 212058.3$ therefore the model is equivalent to the Poisson model.
-
-. . .
-
-This is confirmed via the AIC.
+$\hat{\theta} = 212058.3$: the model is equivalent to the Poisson model, as the AIC confirms.
 
 
 # Zero-Inflated Models
@@ -834,7 +825,7 @@ When $Y$ is a count variable, it is not uncommon for [$Y = 0$ to appear very oft
 . . .
 
 ::: {style="text-align: center;"}
-![](../images/zero_inflated_dist.png){width=30%}
+![](../images/zero_inflated_dist.png){width=27%}
 :::
 
 
@@ -947,11 +938,13 @@ Under R: `zeroinfl` function from the `pscl` package.
 
 Similarly, the ZINB (Zero-Inflated Negative Binomial) model is
 
+:::{style="font-size: 85%;"}
 ::: {.square-def}
 $$Y|(X = x) = \begin{cases}
 0 & \text{with probability } q(x) \\
 NB(\lambda(x), \theta) & \text{with probability } 1 - q(x)
 \end{cases}$$
+:::
 :::
 
 
@@ -1136,7 +1129,7 @@ zeroinfl(satell~weight | weight+color,dist="negbin",data=crabs)
 . . .
 
 
-:::{style="font-size: 60%;"}
+:::{style="font-size: 55%;"}
 **Count model coefficients (negbin with log link):**
 
 | Coefficient | Estimate | Std. Error | z value | Pr(>\|z\|) | Significance |
