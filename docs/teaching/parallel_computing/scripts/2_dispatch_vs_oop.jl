@@ -1,5 +1,6 @@
 # Dispatch, types, and performance — method selection and compiler inference. ENSAI 3A.
 # ⚠ KEEP IN SYNC with `pluto/2_dispatch_vs_oop.jl`. Cells: `#%%` (Alt+Enter in VS Code).
+# ▶ Numbered sections match the ▶ badges on the slides and the Python notebook.
 using BenchmarkTools
 using InteractiveUtils
 

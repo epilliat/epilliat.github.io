@@ -95,7 +95,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-8861debc0ea4df1cd525e94b7712d9b7.css">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-adaff3dc4df65ed44485762108783ff0.css">
   <link rel="stylesheet" href="../../../styles.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -217,7 +217,10 @@ Emmanuel Pilliat — ENSAI 3A
 </ol>
 </div>
 <div class="fragment">
-<p><a href="../scripts/4_memory_and_gpu.jl">Script</a> · <a href="../pluto/4_memory_and_gpu.jl">Julia notebook</a> · <a href="../python/4_memory_and_gpu_python.ipynb">Python notebook</a> · <a href="../../../teaching/parallel_computing/gpu-fallback.html">No GPU</a></p>
+<p><a href="../../../teaching/parallel_computing/gpu-fallback.html">No GPU</a></p>
+<div class="legend">
+<p>▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files</p>
+</div>
 <aside class="notes">
 <p>Session 3, minutes 95–145, including the 30-minute activity. This chapter combines dispatch, measurement, batching and reduction. Use library operations; manual kernels are optional. The decision concerns enough parallel work, reuse on the device, and full runtime at a specified accuracy. Do not describe GPU threads as slower CPU cores or compare their counts directly.</p>
 <style type="text/css">
@@ -240,11 +243,15 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="same-operation-another-array-type" class="slide level2">
 <h2>Same operation, another array type</h2>
+<div class="run py jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a></a>A <span class="op">=</span> <span class="fu">rand</span>(<span class="dt">Float32</span>, <span class="fl">3</span>, <span class="fl">3</span>); B <span class="op">=</span> <span class="fu">rand</span>(<span class="dt">Float32</span>, <span class="fl">3</span>, <span class="fl">3</span>)</span>
 <span id="cb1-2"><a></a>Ag <span class="op">=</span> <span class="fu">CuArray</span>(A); Bg <span class="op">=</span> <span class="fu">CuArray</span>(B)   <span class="co"># copy to GPU memory, same dtype</span></span>
 <span id="cb1-3"><a></a>A <span class="op">*</span> B                            <span class="co"># CPU</span></span>
 <span id="cb1-4"><a></a>Ag <span class="op">*</span> Bg                          <span class="co"># GPU method</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>PyTorch: <code>Ag = torch.from_numpy(A).cuda()</code>, then <code>Ag @ Bg</code>.</p>
 </div>
 <div class="fragment">
 <blockquote>
@@ -268,13 +275,13 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="specify-accuracy-before-comparing" class="slide level2">
 <h2>Specify accuracy before comparing</h2>
 <ul>
-<li class="fragment">Hold <strong>input values and dtype</strong> fixed for a deterministic comparison.</li>
-<li class="fragment">Check the result against a <strong>justified numerical tolerance</strong>.</li>
+<li class="fragment">Fix <strong>input values and dtype</strong>.</li>
+<li class="fragment">Check the result within a <strong>justified tolerance</strong>.</li>
 <li class="fragment">For Monte-Carlo, also specify the <strong>statistical accuracy target</strong>.</li>
 </ul>
 <div class="fragment">
 <blockquote>
-<p>A faster Float32 calculation is useful only if its accuracy meets the requirement.</p>
+<p>A faster Float32 result is useful only if accurate enough.</p>
 </blockquote>
 <aside class="notes">
 <p>The default dtype can differ across libraries. FP32, FP64 and accelerator math modes may change speed and error; do not call Float32 universally the GPU’s native precision. For π, the standard error is about 1.64/sqrt(n), as in module 1. This is not a guaranteed absolute-error bound. CPU/GPU RNGs may produce different samples even at the same n.</p>
@@ -318,8 +325,11 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="what-crosses-the-bus" class="slide level2">
 <h2>What crosses the bus?</h2>
+<div class="run py jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
-<p>Historical observations on the course machine, <strong>64 MiB per Float32 matrix</strong>:</p>
+<p>Course machine, <strong>64 MiB Float32 matrices</strong>:</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -345,7 +355,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>A complete product needs <strong>two uploads, the product, and its result download</strong>.</p>
+<p>A complete product: <strong>two uploads, the product, one download</strong>.</p>
 </blockquote>
 <aside class="notes">
 <p>▶ Script: cell “What the copy costs”. Historical rounded minimum timings include allocation for the transfer calls. Direction alone does not determine transfer cost; buffers, memory allocation and runtime state matter. 2×8.5+35+52 ≈104 ms is a derived estimate, not an observed complete-job time. Measure the complete path rather than summing independently timed minima.</p>
@@ -364,12 +374,16 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="resident-work-and-the-complete-job" class="slide level2">
 <h2>Resident work and the complete job</h2>
+<div class="run py jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb4"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a></a><span class="co"># Inputs already on the GPU; result remains there</span></span>
 <span id="cb4-2"><a></a>CUDA.<span class="pp">@sync</span> Ag <span class="op">*</span> Bg</span>
 <span id="cb4-3"><a></a></span>
 <span id="cb4-4"><a></a><span class="co"># Host inputs → upload → product → host result</span></span>
 <span id="cb4-5"><a></a><span class="fu">matmul_to_host</span>(A, B) <span class="op">=</span> CUDA.<span class="pp">@sync</span> <span class="fu">Array</span>(<span class="fu">CuArray</span>(A) <span class="op">*</span> <span class="fu">CuArray</span>(B))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>PyTorch: <code>Ag @ Bg</code> resident; <code>(A.cuda() @ B.cuda()).cpu()</code> complete.</p>
 </div>
 <div class="fragment">
 <blockquote>
@@ -397,6 +411,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="matrix-size-and-gpu-runtime" class="slide level2">
 <h2>Matrix size and GPU runtime</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <p>Predict the GPU speedup for <strong>N = 64</strong> and for <strong>N = 4096</strong>.</p>
 </div>
@@ -454,6 +471,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="batching-on-resident-gpu-data" class="slide level2">
 <h2>Batching on resident GPU data</h2>
+<div class="run py jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <p>Reference <code>W</code>: <strong>4096² Float32</strong>. Inputs remain on the device.</p>
 <table class="caption-top">
@@ -490,7 +510,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>Larger batches can improve throughput; latency and buffer requirements still constrain the choice.</p>
+<p>Larger batches raise throughput, within latency and memory limits.</p>
 </blockquote>
 <aside class="notes">
 <p>▶ Script: cell “Batching on the GPU”. Historical rounded synchronized product times; data generation/transfers are excluded. Per-example figures are derived from these rounded times. Low throughput at B=1 does not measure utilization or imply that the CPU is necessarily faster. The best batch is an empirical choice, as in module 4. The live code records its own resource budget.</p>
@@ -514,6 +534,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="generate-count-and-reduce-on-the-device" class="slide level2">
 <h2>Generate, count and reduce on the device</h2>
+<div class="run py jl">
+<p>▶ 6</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb5"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a></a><span class="kw">function</span> <span class="fu">pi_gpu</span>(n)</span>
 <span id="cb5-2"><a></a>    x <span class="op">=</span> CUDA.<span class="fu">rand</span>(<span class="dt">Float32</span>, n)</span>
@@ -547,11 +570,13 @@ Emmanuel Pilliat — ENSAI 3A
 <li><strong>Question:</strong> when is the complete estimator faster at the required accuracy?</li>
 <li><strong>Predict:</strong> the effect of the three input sizes.</li>
 <li><strong>Do:</strong> verify the count, then measure; without a GPU, analyze the reference data.</li>
-<li><strong>Write down:</strong> scope · accuracy target · timings · conditional decision · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a>.</li>
+<li><strong>Write down:</strong> scope · accuracy · timings · decision · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a>.</li>
 </ul>
 </div>
 <div class="fragment">
-<p><a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/5_gpu_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/5_gpu_python_todo.py">local .py</a> · <a href="../activities/release/5_gpu_julia_todo.jl">Julia</a> · <a href="../../../teaching/parallel_computing/gpu-fallback.html">No GPU</a> · <strong>30 min</strong></p>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/5_gpu_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/5_gpu_python_todo.py">download</a>) · <a href="../activities/release/5_gpu_julia_todo.jl" class="jl">Julia</a> · <a href="../../../teaching/parallel_computing/gpu-fallback.html">No GPU</a> · <strong>30 min</strong></p>
+</div>
 <aside class="notes">
 <p>First check the same four fixed points on CPU and GPU, then interpret random π estimates using SE ≈1.64/sqrt(n). Choose and state a statistical-accuracy target; a small-n speedup may be irrelevant if that n is insufficient. Do not demand identical random estimates across devices. The no-GPU route has the same reasoning objectives and does not invent device timings.</p>
 <style type="text/css">
@@ -624,7 +649,7 @@ Emmanuel Pilliat — ENSAI 3A
 </blockquote>
 </div>
 <div class="fragment">
-<p><strong>Next:</strong> <a href="../../../teaching/parallel_computing/slides/course.html#/synthesis">Course synthesis</a> · <a href="#/appendix">Optional coalescing</a></p>
+<p><strong>Next:</strong> <a href="../../../teaching/parallel_computing/index.html">Course page</a> · <a href="#/appendix">Optional coalescing</a></p>
 </div>
 </section></section>
 <section>
@@ -660,6 +685,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="coalescing-a-controlled-permutation" class="slide level2">
 <h2>Coalescing: a controlled permutation</h2>
+<div class="run jl">
+<p>▶ 7</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb6"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a></a>idx <span class="op">=</span> <span class="fu">CuArray</span>(<span class="fu">Int32</span>.(((<span class="fl">0</span><span class="op">:</span>N<span class="op">-</span><span class="fl">1</span>) <span class="op">.*</span> s) <span class="op">.%</span> N <span class="op">.+</span> <span class="fl">1</span>))</span>
 <span id="cb6-2"><a></a>a[idx]   <span class="co"># same elements in a different order when gcd(s,N) = 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -702,16 +730,19 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="test-a-memory-traffic-explanation" class="slide level2">
 <h2>Test a memory-traffic explanation</h2>
+<div class="run jl">
+<p>▶ 7</p>
+</div>
 <div class="fragment">
 <p>Compute the index in the kernel rather than loading an index array:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a></a>i <span class="op">=</span> (<span class="fu">blockIdx</span>().x <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> <span class="fu">blockDim</span>().x <span class="op">+</span> <span class="fu">threadIdx</span>().x</span>
 <span id="cb7-2"><a></a>j <span class="op">=</span> ((i <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> s) <span class="op">%</span> n <span class="op">+</span> <span class="fl">1</span></span>
 <span id="cb7-3"><a></a>out[i] <span class="op">=</span> a[j]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Historical stride-33 / stride-1 ratios: <strong>2.4×</strong> with <code>a[idx]</code>, <strong>4.18×</strong> with computed indices.</p>
+<p>Stride-33 / stride-1 ratio: <strong>2.4×</strong> with <code>a[idx]</code>, <strong>4.18×</strong> with computed indices.</p>
 </div>
 <div class="fragment">
 <blockquote>
-<p>Index arithmetic and allocation also change: this comparison does not isolate one effect.</p>
+<p>Index arithmetic also changes: one effect is not isolated.</p>
 </blockquote>
 <aside class="notes">
 <p>▶ Script: cell “Test that explanation”. The output is still written contiguously. Nominally, source reads are one third of the gather’s bytes versus one half without an index array, but nominal bytes are not memory-transaction counts. Validate the permutation’s output too.</p>
@@ -726,7 +757,7 @@ Emmanuel Pilliat — ENSAI 3A
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<p><a href="#/decision">Back to the GPU decision</a> · <a href="../../../teaching/parallel_computing/slides/course.html#/synthesis">Course synthesis</a></p>
+<p><a href="#/decision">Back to the GPU decision</a> · <a href="../../../teaching/parallel_computing/index.html">Course page</a></p>
 </div>
 </section></section>
 <section>
@@ -744,13 +775,15 @@ Emmanuel Pilliat — ENSAI 3A
 <ul>
 <li><strong>Predict:</strong> does serving eight requests together make each user wait less?</li>
 <li><strong>Do:</strong> try strings; time B = 1, B = 8 and eight requests in a row; then B up to 128.</li>
-<li><strong>Record:</strong> batch time, tokens/s, memory, and a choice for chat versus offline work.</li>
+<li><strong>Write down:</strong> times, tokens/s, memory; a B for chat and one for offline work.</li>
 </ul>
 </div>
 <div class="fragment">
-<p><a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/6_llm_batching_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/6_llm_batching_python_todo.py">local .py</a> · <strong>30 min, only if time remains</strong></p>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/6_llm_batching_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/6_llm_batching_python_todo.py">download</a>) · <strong>30 min, if time</strong></p>
+</div>
 <aside class="notes">
-<p>After the core activities and synthesis. Prepare CUDA, Transformers and cached Qwen weights before class. All helpers are defined in the setup cell. Five minutes of free text, fifteen of measurement (one hole: tokens/s and seconds per answer), ten of discussion. No transformer architecture prerequisite. Without a GPU, interpret a partner group’s measurements with attribution.</p>
+<p>After the core activities. Prepare CUDA, Transformers and cached Qwen weights before class. All helpers are defined in the setup cell. Five minutes of free text, fifteen of measurement (one hole: tokens/s and seconds per answer), ten of discussion. No transformer architecture prerequisite. Without a GPU, interpret a partner group’s measurements with attribution.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -767,7 +800,7 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="a7-debrief" class="slide level2">
 <h2>Eight answers in two seconds?</h2>
 <div class="fragment">
-<p><strong>Hypothetical example:</strong> B = 8, 32 generated tokens per answer, batch completed in 2 s.</p>
+<p><strong>Hypothetical:</strong> B = 8, 32 tokens per answer, batch done in 2 s.</p>
 </div>
 <div class="fragment">
 <table class="caption-top">
@@ -787,7 +820,7 @@ Emmanuel Pilliat — ENSAI 3A
 <td>0.25 s</td>
 </tr>
 <tr class="odd">
-<td>Wait for each answer, returned together</td>
+<td>Wait for each answer</td>
 <td>2 s</td>
 </tr>
 </tbody>
@@ -815,7 +848,7 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="next" class="slide level2">
 <h2>Next</h2>
 <div class="fragment">
-<p><a href="../../../teaching/parallel_computing/slides/course.html#/synthesis">Return to the course synthesis</a> and apply the measurement protocol to your project.</p>
+<p>Apply the measurement protocol to your project. <a href="../../../teaching/parallel_computing/index.html">Course page</a> · <a href="../../../teaching/parallel_computing/exam.html">Project rules</a></p>
 
 
 </div>
@@ -823,7 +856,7 @@ Emmanuel Pilliat — ENSAI 3A
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-
+<p>▶ Follow along: <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/4_memory_and_gpu_python.ipynb" class="py">Python</a> (<a href="../python/4_memory_and_gpu_python.ipynb">download</a>) · <a href="../scripts/4_memory_and_gpu.jl" class="jl">Julia</a></p>
 </div>
 </div></div>
 

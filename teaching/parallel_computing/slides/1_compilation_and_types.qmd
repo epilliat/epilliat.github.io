@@ -8,25 +8,26 @@ format:
     callout-icon: false
     slide-number: true
     theme: [default, ../custom.scss]
+    footer: '▶ Follow along: [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/1_compilation_and_types_python.ipynb){.py} ([download](../python/1_compilation_and_types_python.ipynb)) · [Julia](../scripts/1_compilation_and_types.jl){.jl}'
 smaller: false
 css: ../../../styles.css
 ---
 
-## Measure, verify, choose {#path}
+## Measure, check, pick what to speed up {#path}
 
 :::{.nonincremental}
 1. Explain **first-call and warmed-up times**. [Loop activity](#a1)
 2. Record a **measurement protocol** and check the result.
-3. Choose a block using **whole-program speedup**. [Diagnostic activity](#a2)
+3. Speed up the stage that takes **most of the time**. [Diagnostic activity](#a2)
 :::
 
 . . .
 
-[Script](../scripts/1_compilation_and_types.jl) · [Julia notebook](../pluto/1_compilation_and_types.jl) · [Python notebook](../python/1_compilation_and_types_python.ipynb)
-
-. . .
-
 [Previous: Julia syntax](0_julia_basics.qmd) · Optional: [compiler](#appendix-compiler), [SIMD](#appendix-simd)
+
+::: {.legend}
+▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+:::
 
 ::: {.notes}
 Session 1, minutes 25–140. The first activity precedes all curves and reference times.
@@ -35,6 +36,9 @@ The appendices are optional and are not required for either activity or the proj
 :::
 
 ## The loop to compare
+::: {.run .py .jl}
+▶ 1
+:::
 
 . . .
 
@@ -79,15 +83,17 @@ are illustrative, not benchmark targets or a hardware ranking. Record the enviro
 ## ✏️ What does a loop cost? {#a1}
 
 :::{.nonincremental}
-- **Question:** same sum: Python loop, `numpy`, `numba`. How many times faster is each version? What does the first call cost?
-- **Predict:** your ranking and one speedup, **before** running.
+- **Question:** same sum in a Python loop, `numpy`, `numba`: speedups? first-call cost?
+- **Predict:** the ranking, **before** running.
 - **Do:** fill the two functions, check the assertion.
-- **Write down:** first call · warmed-up times · speedups · one sentence explaining the gap.
+- **Write down:** first call · warmed-up times · speedups · one sentence on the gap.
 :::
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_warmup_python_todo.ipynb) · [local .py](../activities/release/1_warmup_python_todo.py) · [Julia](../activities/release/1_warmup_julia_todo.jl) · **20 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_warmup_python_todo.ipynb){.py} ([download](../activities/release/1_warmup_python_todo.py)) · [Julia](../activities/release/1_warmup_julia_todo.jl){.jl} · **20 min**
+:::
 
 ::: {.notes}
 Python is the common track; the Julia file is the same task for volunteers.
@@ -119,7 +125,7 @@ Walk around: the usual blocker is `range(x.shape[0])` inside numba, not the idea
 
 . . .
 
-Course laptop, **10⁶ Float64 values**: per-call elapsed times (rounded).
+Course laptop, **10⁶ Float64**, time per call:
 
 | Variant | First call | Warmed-up median |
 |---|---|---|
@@ -131,7 +137,7 @@ Course laptop, **10⁶ Float64 values**: per-call elapsed times (rounded).
 
 . . .
 
-> Compare your results. Which variants have a first-call cost? Which warmed-up speedups differ?
+> Which variants pay a first-call cost?
 
 ::: {.notes}
 Warmed-up median = median of the last 10% of calls. Values recomputed from the existing
@@ -147,13 +153,13 @@ A compilation effect is compatible with the initial spikes; CPU/cache warmup als
 
 | Approach | Loop execution | Compilation |
 |---|---|---|
-| Python `for` | Interpreter | No native compilation of this loop |
+| Python `for` | Interpreter | None |
 | NumPy | Compiled library | Before execution |
-| Numba / Julia | Compiled code | First call for the argument types, if needed |
+| Numba / Julia | Compiled code | First call, per argument types |
 
 . . .
 
-> NumPy provides compiled operations; **Julia and Numba also compile your own loops**.
+> NumPy compiles its operations; **Julia and Numba compile your loops**.
 
 ::: {.notes}
 One explanation after the experiment. A Python loop over a NumPy array still executes in the
@@ -165,6 +171,9 @@ must compile. Type-specific machine instructions are in the compiler appendix.
 # Measuring execution time {style="text-align: center;"}
 
 ## Pitfall 1: including compilation without saying so
+::: {.run .py .jl}
+▶ 2
+:::
 
 . . .
 
@@ -173,6 +182,8 @@ g(x) = sum(abs2, x)
 @time g(v)   # first call: may include compilation
 @time g(v)   # warmed-up call
 ```
+
+Python: `%time f(x)` twice on a new `@njit` function.
 
 . . .
 
@@ -185,6 +196,9 @@ library initialization, allocation and cache effects.
 :::
 
 ## Pitfall 2: relying on one measurement
+::: {.run .py .jl}
+▶ 2
+:::
 
 . . .
 
@@ -195,7 +209,7 @@ library initialization, allocation and cache effects.
 
 - Record warmup, repetitions and the **reported statistic**.
 - `$v` supplies the input value to the Julia benchmark.
-- Python: `timeit`, or repeated `perf_counter` measurements.
+- Python: `%timeit`, `timeit.repeat`, or repeated `perf_counter` measurements.
 
 ::: {.notes}
 ▶ Script: cell "Read the timing distribution". The minimum approximates a low-interference
@@ -228,6 +242,9 @@ compilation, pool startup and transfers. Record both the result check and the ti
 # Checking the result {style="text-align: center;"}
 
 ## Measuring the π estimator
+::: {.run .py .jl}
+▶ 3
+:::
 
 . . .
 
@@ -245,6 +262,9 @@ We focus on timing scope and correctness. The following slide separates two kind
 :::
 
 ## Two complementary checks
+::: {.run .py .jl}
+▶ 3
+:::
 
 - **Counting logic:** fixed points with a known count.
 - **Estimator:** error consistent with its standard error, approximately $1.64/\sqrt{n}$.
@@ -302,7 +322,9 @@ The same model is used later for parallel work in Amdahl's law.
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_diagnostic_python_todo.ipynb) · [local .py](../activities/release/1_diagnostic_python_todo.py) · **20 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_diagnostic_python_todo.ipynb){.py} ([download](../activities/release/1_diagnostic_python_todo.py)) · [Julia](../activities/release/1_diagnostic_julia_todo.jl){.jl} · **20 min**
+:::
 
 ::: {.notes}
 Three minutes to inspect the baseline and write the prediction.
@@ -355,6 +377,9 @@ allocation, changed data movement or work shifted to another stage.
 > A compiled specialization can resolve operations using the **argument types**.
 
 ## Watching the compiler
+::: {.run .py .jl}
+▶ 4
+:::
 
 . . .
 
@@ -366,15 +391,16 @@ f(x) = 2x + 1
 @code_native  f(3.0)   # assembly
 ```
 
+Python: `dis.dis(f)` shows interpreter bytecode, not machine code.
+
 . . .
 
 > Try `f(3.0)` **and** `f(3)`. What changes?
 
-. . .
-
-> ▶ Script: cells "4. Optional — type specialization" to "Step 3, with an Int"
-
 ## Same `f`, two compilations {.smaller}
+::: {.run .jl}
+▶ 4
+:::
 
 . . .
 
@@ -407,11 +433,14 @@ lea     rax, [2*rdi + 1]
 ::::
 
 - One line, **two native functions**
-- The types are **known at compile time**, so the native code has no type check
-- When the types are not known, the code is **type-unstable**: see the dispatch module
+- Types **known at compile time**: no type check in the native code
+- Unknown types: **type-unstable** code (dispatch module)
 
 
 ## Inspecting the π estimator's types
+::: {.run .jl}
+▶ 4
+:::
 
 . . .
 
@@ -419,6 +448,8 @@ lea     rax, [2*rdi + 1]
 @code_warntype count_in_disk(1000)
 Base.return_types(estimate_pi, (Int,))
 ```
+
+Python: Numba `f.inspect_types()` after a first call; CPython infers no types.
 
 . . .
 
@@ -432,6 +463,9 @@ Do not treat every colored union as a performance problem; iterator-related unio
 # Optional — SIMD reductions {#appendix-simd style="text-align: center;"}
 
 ## Why is `sum` faster?
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
@@ -453,6 +487,9 @@ it is a separate experiment.
 :::
 
 ## Scalar and SIMD reductions
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
@@ -486,6 +523,9 @@ vaddpd is packed double. sum's work may be in Base.mapreduce_impl rather than it
 :::
 
 ## Addition order matters
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
@@ -509,6 +549,9 @@ correctness specification; bitwise equality is not generally the appropriate che
 :::
 
 ## Allowing SIMD {#simd}
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
@@ -523,6 +566,7 @@ end
 ```
 
 `@simd` permits reordering; `@inbounds` skips bounds checks.
+Numba: `@njit(fastmath=True)` permits reordering; bounds are not checked by default.
 
 Reference: **44 µs → ~4 µs**. Check `mysum_simd(vc) ≈ sum(vc)`.
 

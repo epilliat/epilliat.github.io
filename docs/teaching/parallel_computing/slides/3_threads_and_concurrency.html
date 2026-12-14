@@ -95,7 +95,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-8861debc0ea4df1cd525e94b7712d9b7.css">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-adaff3dc4df65ed44485762108783ff0.css">
   <link rel="stylesheet" href="../../../styles.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -220,8 +220,11 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <p><a href="#/a3a">Waiting activity</a> · <a href="#/a3b">Shared counter</a> · <a href="#/a3c">π in batches</a> · <a href="#/appendix">Optional examples</a></p>
+<div class="legend">
+<p>▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files</p>
+</div>
 <aside class="notes">
-<p>Session 2, three hours. Start with a short recall of correctness, first-call time and timed scope. Concurrency is not synonymous with I/O, and does not imply one core; overlapping waits is our first use case. By the end students should choose a mechanism, recognize a race, reduce local results and propose a test for a scaling limit. Scripts and notebook links are on the last core slide.</p>
+<p>Session 2, three hours. Start with a short recall of correctness, first-call time and timed scope. Concurrency is not synonymous with I/O, and does not imply one core; overlapping waits is our first use case. By the end students should choose a mechanism, recognize a race, reduce local results and propose a test for a scaling limit. Follow-along files are in the footer; ▶ N badges give the section.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -260,6 +263,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="three-ways-to-fetch" class="slide level2">
 <h2>Three ways to fetch</h2>
+<div class="run py jl">
+<p>▶ 1</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb2"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a></a><span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n                         <span class="co"># 1) sequential</span></span>
 <span id="cb2-2"><a></a>    seq[i] <span class="op">=</span> <span class="fu">fetch_price</span>(SYMBOLS[i])</span>
@@ -276,16 +282,11 @@ Emmanuel Pilliat — ENSAI 3A
 <p>How long does each one take?</p>
 </blockquote>
 </div>
-<div class="fragment">
-<blockquote>
-<p>▶ Script: cell “Three ways to fetch”</p>
-</blockquote>
-</div>
 </section>
 <section id="three-ways-to-fetch-the-timings" class="slide level2">
 <h2>Three ways to fetch: the timings</h2>
 <div class="fragment">
-<p>Illustrative timings on the course machine:</p>
+<p>Course machine:</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -339,6 +340,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="the-same-pattern-in-python" class="slide level2">
 <h2>The same pattern in Python</h2>
+<div class="run py">
+<p>▶ 1</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a></a><span class="im">from</span> concurrent.futures <span class="im">import</span> ThreadPoolExecutor</span>
 <span id="cb3-2"><a></a></span>
@@ -371,15 +375,15 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="a3a" class="slide level2">
 <h2>✏️ Overlap the waits</h2>
 <ul>
-<li><strong>Question:</strong> 20 downloads, one by one or all at once: how long does each option take?</li>
+<li><strong>Question:</strong> 20 downloads, one by one or all at once: how long?</li>
 <li><strong>Predict:</strong> both times.</li>
 <li><strong>Do:</strong> write the concurrent submission; check you get the <strong>same 20 values</strong>.</li>
-<li><strong>Write down:</strong> completed-work times · speedup · real or simulated · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a></li>
+<li><strong>Write down:</strong> both times · speedup · real or simulated · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a></li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_concurrency_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/3_concurrency_python_todo.py">local .py</a> · <a href="../activities/release/3_concurrency_julia_todo.jl">Julia, Part A</a> · <strong>20 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_concurrency_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/3_concurrency_python_todo.py">download</a>) · <a href="../activities/release/3_concurrency_julia_todo.jl" class="jl">Julia</a> (Part A) · <strong>20 min</strong></p>
+</div>
 <aside class="notes">
 <p>If the network is down the notebook switches to labelled simulated waits: same lesson, not an Internet benchmark. Python and Julia use different endpoints: no cross-language timing.</p>
 <style type="text/css">
@@ -428,7 +432,10 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="gil" class="slide level2">
 <h2>Python CPU work with the GIL</h2>
-<p><strong>GIL</strong> (Global Interpreter Lock): a lock in standard CPython; a thread must hold it to run Python code.</p>
+<div class="run py">
+<p>▶ 2</p>
+</div>
+<p><strong>GIL</strong> (Global Interpreter Lock): a thread must hold it to run Python code.</p>
 <ul>
 <li class="fragment">One thread executes Python bytecode at a time.</li>
 <li class="fragment">I/O waits and many native routines release the GIL.</li>
@@ -476,7 +483,7 @@ Emmanuel Pilliat — ENSAI 3A
 </ul>
 <div class="fragment">
 <blockquote>
-<p>Tasks run on threads, threads run on cores: the OS and Julia choose and change both mappings.</p>
+<p>Tasks run on threads, threads on cores; Julia and the OS choose the mapping.</p>
 </blockquote>
 <aside class="notes">
 <p>Cores are physical and their number is fixed (16 on the reference laptop). Threads are created by programs: Julia starts nthreads() worker threads, and the OS decides which core runs each thread, possibly moving it. With more threads than cores, they take turns. Caveat: with simultaneous multithreading (SMT, “hyper-threading”), one physical core can run two threads at once; the OS then reports “logical CPUs” (22 here, for 16 physical cores). A worker can be a process or a thread depending on the executor. In the Python activity it means a process.</p>
@@ -498,6 +505,7 @@ Emmanuel Pilliat — ENSAI 3A
 <div class="fragment">
 <div class="sourceCode" id="cb4"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a></a>t <span class="op">=</span> <span class="bu">Threads</span>.<span class="pp">@spawn</span> <span class="fu">f</span>()   <span class="co"># schedule work on the thread pool</span></span>
 <span id="cb4-2"><a></a><span class="fu">fetch</span>(t)                <span class="co"># wait and obtain its result</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python: <code>fut = pool.submit(f)</code>, then <code>fut.result()</code>.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -538,8 +546,11 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="same-computation-different-scheduling" class="slide level2">
 <h2>Same computation, different scheduling</h2>
+<div class="run jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
-<p>π, 10⁸ draws, <strong>22 tasks</strong>. Predict the speedup of <code>@async</code> and of <code>@spawn</code> over the sequential loop.</p>
+<p>π, 10⁸ draws, <strong>22 tasks</strong>. Predict both speedups.</p>
 </div>
 <div class="fragment">
 <table class="caption-top">
@@ -570,7 +581,7 @@ Emmanuel Pilliat — ENSAI 3A
 </table>
 </div>
 <div class="fragment">
-<p>Illustrative timings on the course machine, <strong>22 Julia worker threads</strong>.</p>
+<p>Course machine, <strong>22 threads</strong>.</p>
 <aside class="notes">
 <p>▶ Script: cells “Same CPU work with <span class="citation" data-cites="async">@async</span>” and “Speedup vs nthreads”. The corrected <span class="citation" data-cites="spawn">@spawn</span> implementation is defined after the shared-counter experiment. This table previews its historical timings; do not execute the entire CPU script before the prediction. CPU-bound <span class="citation" data-cites="async">@async</span> tasks on one thread have no waiting to overlap. <span class="citation" data-cites="spawn">@spawn</span> can execute them simultaneously. These are historical rounded observations, not predicted values for other machines.</p>
 <style type="text/css">
@@ -593,6 +604,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="a-shared-counter-predict-the-result" class="slide level2">
 <h2>A shared counter: predict the result</h2>
+<div class="run jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb5"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a></a><span class="kw">function</span> <span class="fu">pi_race</span>(n; ntasks<span class="op">=</span><span class="fu">nthreads</span>())</span>
 <span id="cb5-2"><a></a>    hits <span class="op">=</span> <span class="fl">0</span></span>
@@ -904,6 +918,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="reduce" class="slide level2">
 <h2>Return local counts, then reduce</h2>
+<div class="run jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb6"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a></a><span class="kw">function</span> <span class="fu">pi_spawn</span>(n; ntasks<span class="op">=</span><span class="bu">Threads</span>.<span class="fu">nthreads</span>())</span>
 <span id="cb6-2"><a></a>    sizes <span class="op">=</span> <span class="fu">batch_sizes</span>(n, ntasks)   <span class="co"># all n draws, including the remainder</span></span>
@@ -932,9 +949,13 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="atomic-updates-or-local-counts" class="slide level2">
 <h2>Atomic updates or local counts?</h2>
+<div class="run jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb7"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a></a>hits <span class="op">=</span> <span class="bu">Threads</span>.<span class="fu">Atomic</span><span class="dt">{Int}</span>(<span class="fl">0</span>)</span>
 <span id="cb7-2"><a></a><span class="bu">Threads</span>.<span class="fu">atomic_add!</span>(hits, <span class="fl">1</span>)   <span class="co"># explicit atomic increment</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python: no atomic integer; guard <code>hits += 1</code> with a <code>threading.Lock()</code>.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -955,7 +976,7 @@ Emmanuel Pilliat — ENSAI 3A
 </table>
 </div>
 <div class="fragment">
-<p>Reference observation: atomic version <strong>5 to 7× slower than sequential</strong> at 22 worker threads.</p>
+<p>Course machine: atomic version <strong>5–7× slower than sequential</strong>.</p>
 <aside class="notes">
 <p>▶ Script: cell “Atomic updates or local counts”. An Atomic container does not turn hits += 1 into an atomic operation. The explicit atomic_add! avoids lost increments, but tasks contend for one location. The historical slowdown was measured at 4×10⁷ draws; it is not a general property of atomics. Use atomic operations when appropriate; measure their contention costs.</p>
 <style type="text/css">
@@ -973,6 +994,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="the-reduction-pattern-in-python" class="slide level2">
 <h2>The reduction pattern in Python</h2>
+<div class="run py">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a></a><span class="im">from</span> concurrent.futures <span class="im">import</span> ProcessPoolExecutor</span>
 <span id="cb8-2"><a></a></span>
@@ -1002,15 +1026,15 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="a3c" class="slide level2">
 <h2>✏️ π in batches</h2>
 <ul>
-<li><strong>Question:</strong> eight fixed batches; 1, 2, 4 process workers. What speedups do you predict?</li>
+<li><strong>Question:</strong> eight batches on 1, 2, 4 processes: what speedups?</li>
 <li><strong>Predict:</strong> the three speedups.</li>
 <li><strong>Do:</strong> write the submission and the reduction; check the count.</li>
-<li><strong>Write down:</strong> counts · times for 1 / 2 / 4 workers · an explanation · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a></li>
+<li><strong>Write down:</strong> times · speedups · one explanation · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a></li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_cpu_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/3_cpu_python_todo.py">local .py</a> · <a href="../activities/release/3_concurrency_julia_todo.jl">Julia, Part B</a> · <strong>30 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_cpu_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/3_cpu_python_todo.py">download</a>) · <a href="../activities/release/3_concurrency_julia_todo.jl" class="jl">Julia</a> (Part B) · <strong>30 min</strong></p>
+</div>
 <aside class="notes">
 <p>Python uses processes (pure-Python loop, GIL): the timer includes starting them. The Python batches and seeds are fixed: changing only the worker count preserves the counts in this environment. A slowdown at this size is a valid result if it is explained (startup, imports, too little work per batch).</p>
 <style type="text/css">
@@ -1059,8 +1083,11 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="scaling-measurements-before-explanations" class="slide level2">
 <h2>Scaling: measurements before explanations</h2>
+<div class="run jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
-<p>Illustrative timings on the course machine:</p>
+<p>Course machine:</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -1165,7 +1192,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>Completion time depends on the last task to finish. Smaller tasks can also add overhead.</p>
+<p>The slowest task sets the completion time.</p>
 </blockquote>
 <aside class="notes">
 <p>The reference laptop has unequal cores: 6 fast, 8 medium, 2 slower physical cores. One measured set of 22 tasks ranged from 0.022 to 0.051 s. These details motivate a hypothesis, not a universal rule. Work stealing may help; smaller tasks can worsen scheduling costs. A separate BLAS run was slower with 22 than 8 library threads. Record BLAS threads before adding workers. This trade-off prepares the next module’s batching discussion.</p>
@@ -1251,7 +1278,7 @@ Emmanuel Pilliat — ENSAI 3A
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<p><a href="../scripts/3_threads_and_concurrency.jl">Script</a> · <a href="../pluto/3_threads_and_concurrency.jl">Julia notebook</a> · <a href="../python/3_threads_and_concurrency_python.ipynb">Python notebook</a> · <strong>Next:</strong> <a href="../../../teaching/parallel_computing/slides/4_memory_and_batching.html">Memory and batching</a></p>
+<p><strong>Next:</strong> <a href="../../../teaching/parallel_computing/slides/4_memory_and_batching.html">Memory and batching</a></p>
 </div>
 </section></section>
 <section>
@@ -1262,15 +1289,15 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="a3d" class="slide level2">
 <h2>✏️ A slow server</h2>
 <ul>
-<li><strong>Question:</strong> one request takes 0.2 s. How long do two requests at once take? Twenty?</li>
+<li><strong>Question:</strong> one request takes 0.2 s. Two at once? Twenty?</li>
 <li><strong>Predict:</strong> each cell before running it.</li>
 <li><strong>Do:</strong> write <code>fetch_all</code>; then swap <code>concurrent</code> for <code>serial</code>.</li>
 <li><strong>Write down:</strong> your times · where the waiting happened. 📋 <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">card</a></li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_server_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/3_server_python_todo.py">local .py</a> · <a href="../activities/release/3_server_julia_todo.jl">Julia</a> · <strong>20 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_server_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/3_server_python_todo.py">download</a>) · <a href="../activities/release/3_server_julia_todo.jl" class="jl">Julia</a> · <strong>20 min</strong></p>
+</div>
 <p><span style="font-size: 0.5em; opacity: 0.6;">π board: run the last cell of the activity, then <a href="http://localhost:9000/" target="_blank">open the board</a></span></p>
 <aside class="notes">
 <p>No Internet: the notebook starts its own server in a background thread. Measured: one request at a time = 4.0 s whatever the client; one thread per request = 4.06 / 0.83 / 0.24 s. The point: overlapping waits only helps if the other side can serve several requests at once. Optional end, π by the class: each student’s server draws one point and answers /inside (0/1) and /name (a name or message, “” by default). Before clicking “open the board”, run the activity’s last cell, “Instructor: the class board” (<code>start_registry()</code>, Python or Julia) on this laptop; without it, localhost:9000 refuses the connection. Run the cell again to restart with an empty list. The board shows the <code>registry = "…"</code> line students copy into the cell “Optional — π by the whole class”, the names (cut at 40 characters), each point and π; it refreshes every 3 s. School Wi-Fi may isolate clients; a phone hotspot works. Not on Colab.</p>
@@ -1338,7 +1365,7 @@ Emmanuel Pilliat — ENSAI 3A
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-
+<p>▶ Follow along: <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/3_threads_and_concurrency_python.ipynb" class="py">Python</a> (<a href="../python/3_threads_and_concurrency_python.ipynb">download</a>) · <a href="../scripts/3_threads_and_concurrency.jl" class="jl">Julia</a></p>
 </div>
 </div></div>
 

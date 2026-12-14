@@ -8,6 +8,7 @@ format:
     callout-icon: false
     slide-number: true
     theme: [default, ../custom.scss]
+    footer: '▶ Follow along: [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/4_memory_and_gpu_python.ipynb){.py} ([download](../python/4_memory_and_gpu_python.ipynb)) · [Julia](../scripts/4_memory_and_gpu.jl){.jl}'
 smaller: false
 css: ../../../styles.css
 ---
@@ -24,7 +25,11 @@ css: ../../../styles.css
 
 . . .
 
-[Script](../scripts/4_memory_and_gpu.jl) · [Julia notebook](../pluto/4_memory_and_gpu.jl) · [Python notebook](../python/4_memory_and_gpu_python.ipynb) · [No GPU](../gpu-fallback.qmd)
+[No GPU](../gpu-fallback.qmd)
+
+::: {.legend}
+▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+:::
 
 ::: {.notes}
 Session 3, minutes 95–145, including the 30-minute activity. This chapter combines dispatch,
@@ -36,6 +41,9 @@ specified accuracy. Do not describe GPU threads as slower CPU cores or compare t
 # Device, data and measurement {style="text-align: center;"}
 
 ## Same operation, another array type
+::: {.run .py .jl}
+▶ 4
+:::
 
 . . .
 
@@ -45,6 +53,8 @@ Ag = CuArray(A); Bg = CuArray(B)   # copy to GPU memory, same dtype
 A * B                            # CPU
 Ag * Bg                          # GPU method
 ```
+
+PyTorch: `Ag = torch.from_numpy(A).cuda()`, then `Ag @ Bg`.
 
 . . .
 
@@ -59,13 +69,13 @@ but a CUDA thread is not comparable to a CPU core. Small workloads may not amort
 
 ## Specify accuracy before comparing
 
-- Hold **input values and dtype** fixed for a deterministic comparison.
-- Check the result against a **justified numerical tolerance**.
+- Fix **input values and dtype**.
+- Check the result within a **justified tolerance**.
 - For Monte-Carlo, also specify the **statistical accuracy target**.
 
 . . .
 
-> A faster Float32 calculation is useful only if its accuracy meets the requirement.
+> A faster Float32 result is useful only if accurate enough.
 
 ::: {.notes}
 The default dtype can differ across libraries. FP32, FP64 and accelerator math modes may
@@ -100,10 +110,13 @@ Returning a result to the CPU can also synchronize, but state the timed scope ex
 :::
 
 ## What crosses the bus?
+::: {.run .py .jl}
+▶ 4
+:::
 
 . . .
 
-Historical observations on the course machine, **64 MiB per Float32 matrix**:
+Course machine, **64 MiB Float32 matrices**:
 
 | Step | Time |
 |---|---|
@@ -113,7 +126,7 @@ Historical observations on the course machine, **64 MiB per Float32 matrix**:
 
 . . .
 
-> A complete product needs **two uploads, the product, and its result download**.
+> A complete product: **two uploads, the product, one download**.
 
 ::: {.notes}
 ▶ Script: cell "What the copy costs". Historical rounded minimum timings include allocation
@@ -123,6 +136,9 @@ complete-job time. Measure the complete path rather than summing independently t
 :::
 
 ## Resident work and the complete job
+::: {.run .py .jl}
+▶ 4
+:::
 
 . . .
 
@@ -133,6 +149,8 @@ CUDA.@sync Ag * Bg
 # Host inputs → upload → product → host result
 matmul_to_host(A, B) = CUDA.@sync Array(CuArray(A) * CuArray(B))
 ```
+
+PyTorch: `Ag @ Bg` resident; `(A.cuda() @ B.cuda()).cpu()` complete.
 
 . . .
 
@@ -148,6 +166,9 @@ A matrix-valued application cannot replace its required result by a scalar merel
 # Parallel work and batching {style="text-align: center;"}
 
 ## Matrix size and GPU runtime
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
@@ -171,6 +192,9 @@ why throughput changes at the largest size; test power state, dimensions and lib
 :::
 
 ## Batching on resident GPU data
+::: {.run .py .jl}
+▶ 5
+:::
 
 . . .
 
@@ -185,7 +209,7 @@ Reference `W`: **4096² Float32**. Inputs remain on the device.
 
 . . .
 
-> Larger batches can improve throughput; latency and buffer requirements still constrain the choice.
+> Larger batches raise throughput, within latency and memory limits.
 
 ::: {.notes}
 ▶ Script: cell "Batching on the GPU". Historical rounded synchronized product times; data
@@ -197,6 +221,9 @@ The best batch is an empirical choice, as in module 4. The live code records its
 # Monte-Carlo π on the GPU {style="text-align: center;"}
 
 ## Generate, count and reduce on the device
+::: {.run .py .jl}
+▶ 6
+:::
 
 . . .
 
@@ -227,12 +254,14 @@ implemented by library kernels. 1f0 is 1 represented as Float32.
 - **Question:** when is the complete estimator faster at the required accuracy?
 - **Predict:** the effect of the three input sizes.
 - **Do:** verify the count, then measure; without a GPU, analyze the reference data.
-- **Write down:** scope · accuracy target · timings · conditional decision · [protocol](1_compilation_and_types.qmd#/card).
+- **Write down:** scope · accuracy · timings · decision · [protocol](1_compilation_and_types.qmd#/card).
 :::
 
 . . .
 
-[Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/5_gpu_python_todo.ipynb) · [local .py](../activities/release/5_gpu_python_todo.py) · [Julia](../activities/release/5_gpu_julia_todo.jl) · [No GPU](../gpu-fallback.qmd) · **30 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/5_gpu_python_todo.ipynb){.py} ([download](../activities/release/5_gpu_python_todo.py)) · [Julia](../activities/release/5_gpu_julia_todo.jl){.jl} · [No GPU](../gpu-fallback.qmd) · **30 min**
+:::
 
 ::: {.notes}
 First check the same four fixed points on CPU and GPU, then interpret random π estimates using
@@ -278,7 +307,7 @@ missing GPU can still lead to a valid conditional decision with a proposed next 
 
 . . .
 
-**Next:** [Course synthesis](course.qmd#/synthesis) · [Optional coalescing](#appendix)
+**Next:** [Course page](../index.qmd) · [Optional coalescing](#appendix)
 
 # Optional — coalescing {#appendix style="text-align: center;"}
 
@@ -298,6 +327,9 @@ that all divergent threads progress in strict lockstep. Map thread indices to th
 :::
 
 ## Coalescing: a controlled permutation
+::: {.run .jl}
+▶ 7
+:::
 
 . . .
 
@@ -319,6 +351,9 @@ index array and writes an output. Identify all arrays before assigning the ratio
 :::
 
 ## Test a memory-traffic explanation
+::: {.run .jl}
+▶ 7
+:::
 
 . . .
 
@@ -330,11 +365,11 @@ j = ((i - 1) * s) % n + 1
 out[i] = a[j]
 ```
 
-Historical stride-33 / stride-1 ratios: **2.4×** with `a[idx]`, **4.18×** with computed indices.
+Stride-33 / stride-1 ratio: **2.4×** with `a[idx]`, **4.18×** with computed indices.
 
 . . .
 
-> Index arithmetic and allocation also change: this comparison does not isolate one effect.
+> Index arithmetic also changes: one effect is not isolated.
 
 ::: {.notes}
 ▶ Script: cell "Test that explanation". The output is still written contiguously. Nominally,
@@ -342,7 +377,7 @@ source reads are one third of the gather's bytes versus one half without an inde
 but nominal bytes are not memory-transaction counts. Validate the permutation's output too.
 :::
 
-[Back to the GPU decision](#decision) · [Course synthesis](course.qmd#/synthesis)
+[Back to the GPU decision](#decision) · [Course page](../index.qmd)
 
 
 # Optional final activity — a small LLM {style="text-align: center;"}
@@ -361,15 +396,17 @@ measure(1), measure(8), one_by_one(8)
 :::{.nonincremental}
 - **Predict:** does serving eight requests together make each user wait less?
 - **Do:** try strings; time B = 1, B = 8 and eight requests in a row; then B up to 128.
-- **Record:** batch time, tokens/s, memory, and a choice for chat versus offline work.
+- **Write down:** times, tokens/s, memory; a B for chat and one for offline work.
 :::
 
 . . .
 
-[Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/6_llm_batching_python_todo.ipynb) · [local .py](../activities/release/6_llm_batching_python_todo.py) · **30 min, only if time remains**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/6_llm_batching_python_todo.ipynb){.py} ([download](../activities/release/6_llm_batching_python_todo.py)) · **30 min, if time**
+:::
 
 ::: {.notes}
-After the core activities and synthesis. Prepare CUDA, Transformers and cached Qwen weights before class.
+After the core activities. Prepare CUDA, Transformers and cached Qwen weights before class.
 All helpers are defined in the setup cell. Five minutes of free text, fifteen of measurement
 (one hole: tokens/s and seconds per answer), ten of discussion. No transformer architecture prerequisite.
 Without a GPU, interpret a partner group's measurements with attribution.
@@ -379,7 +416,7 @@ Without a GPU, interpret a partner group's measurements with attribution.
 
 . . .
 
-**Hypothetical example:** B = 8, 32 generated tokens per answer, batch completed in 2 s.
+**Hypothetical:** B = 8, 32 tokens per answer, batch done in 2 s.
 
 . . .
 
@@ -387,7 +424,7 @@ Without a GPU, interpret a partner group's measurements with attribution.
 |---|---|
 | Total throughput | 128 generated tokens/s |
 | Amortized time per answer | 0.25 s |
-| Wait for each answer, returned together | 2 s |
+| Wait for each answer | 2 s |
 
 . . .
 
@@ -405,4 +442,4 @@ and compares successive requests with a single batch for equal total work. These
 
 . . .
 
-[Return to the course synthesis](course.qmd#/synthesis) and apply the measurement protocol to your project.
+Apply the measurement protocol to your project. [Course page](../index.qmd) · [Project rules](../exam.qmd)

@@ -8,6 +8,7 @@ format:
     callout-icon: false
     slide-number: true
     theme: [default, ../custom.scss]
+    footer: '▶ Follow along: [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/3_threads_and_concurrency_python.ipynb){.py} ([download](../python/3_threads_and_concurrency_python.ipynb)) · [Julia](../scripts/3_threads_and_concurrency.jl){.jl}'
 smaller: false
 css: ../../../styles.css
 ---
@@ -25,12 +26,16 @@ css: ../../../styles.css
 
 [Waiting activity](#a3a) · [Shared counter](#a3b) · [π in batches](#a3c) · [Optional examples](#appendix)
 
+::: {.legend}
+▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+:::
+
 ::: {.notes}
 Session 2, three hours.
 Start with a short recall of correctness, first-call time and timed scope. Concurrency is not
 synonymous with I/O, and does not imply one core; overlapping waits is our first use case.
 By the end students should choose a mechanism, recognize a race, reduce local results and
-propose a test for a scaling limit. Scripts and notebook links are on the last core slide.
+propose a test for a scaling limit. Follow-along files are in the footer; ▶ N badges give the section.
 :::
 # Part A — overlap the waiting {style="text-align: center;"}
 
@@ -53,6 +58,9 @@ end
 > One core is enough: only **waiting** to overlap.
 
 ## Three ways to fetch
+::: {.run .py .jl}
+▶ 1
+:::
 
 . . .
 
@@ -72,15 +80,11 @@ end
 
 > How long does each one take?
 
-. . .
-
-> ▶ Script: cell "Three ways to fetch"
-
 ## Three ways to fetch: the timings
 
 . . .
 
-Illustrative timings on the course machine:
+Course machine:
 
 | | Time | Timed scope |
 |---|---|---|
@@ -100,6 +104,9 @@ The work in this example is mainly waiting. Row 2 illustrates a different timed 
 :::
 
 ## The same pattern in Python
+::: {.run .py}
+▶ 1
+:::
 
 . . .
 
@@ -124,15 +131,17 @@ This is the structure the activity asks for. `asyncio.gather` is the coroutine v
 ## ✏️ Overlap the waits {#a3a}
 
 :::{.nonincremental}
-- **Question:** 20 downloads, one by one or all at once: how long does each option take?
+- **Question:** 20 downloads, one by one or all at once: how long?
 - **Predict:** both times.
 - **Do:** write the concurrent submission; check you get the **same 20 values**.
-- **Write down:** completed-work times · speedup · real or simulated · [protocol](1_compilation_and_types.qmd#/card)
+- **Write down:** both times · speedup · real or simulated · [protocol](1_compilation_and_types.qmd#/card)
 :::
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_concurrency_python_todo.ipynb) · [local .py](../activities/release/3_concurrency_python_todo.py) · [Julia, Part A](../activities/release/3_concurrency_julia_todo.jl) · **20 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_concurrency_python_todo.ipynb){.py} ([download](../activities/release/3_concurrency_python_todo.py)) · [Julia](../activities/release/3_concurrency_julia_todo.jl){.jl} (Part A) · **20 min**
+:::
 
 ::: {.notes}
 If the network is down the notebook switches to labelled simulated waits: same lesson, not an
@@ -160,8 +169,11 @@ bridge to Part B: let them commit to an answer before the next slide.
 # Part B — execute computations simultaneously {style="text-align: center;"}
 
 ## Python CPU work with the GIL {#gil}
+::: {.run .py}
+▶ 2
+:::
 
-**GIL** (Global Interpreter Lock): a lock in standard CPython; a thread must hold it to run Python code.
+**GIL** (Global Interpreter Lock): a thread must hold it to run Python code.
 
 - One thread executes Python bytecode at a time.
 - I/O waits and many native routines release the GIL.
@@ -186,7 +198,7 @@ uses a pure-Python loop. Compiling/vectorizing that loop is another optimization
 
 . . .
 
-> Tasks run on threads, threads run on cores: the OS and Julia choose and change both mappings.
+> Tasks run on threads, threads on cores; Julia and the OS choose the mapping.
 
 ::: {.notes}
 Cores are physical and their number is fixed (16 on the reference laptop). Threads are created
@@ -207,6 +219,8 @@ t = Threads.@spawn f()   # schedule work on the thread pool
 fetch(t)                # wait and obtain its result
 ```
 
+Python: `fut = pool.submit(f)`, then `fut.result()`.
+
 | | Scheduling |
 |---|---|
 | `@async` | Task on the current thread |
@@ -223,10 +237,13 @@ The CPU comparison below uses 22 tasks on 22 Julia worker threads in the referen
 :::
 
 ## Same computation, different scheduling
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
-π, 10⁸ draws, **22 tasks**. Predict the speedup of `@async` and of `@spawn` over the sequential loop.
+π, 10⁸ draws, **22 tasks**. Predict both speedups.
 
 . . .
 
@@ -238,7 +255,7 @@ The CPU comparison below uses 22 tasks on 22 Julia worker threads in the referen
 
 . . .
 
-Illustrative timings on the course machine, **22 Julia worker threads**.
+Course machine, **22 threads**.
 
 ::: {.notes}
 ▶ Script: cells "Same CPU work with @async" and "Speedup vs nthreads".
@@ -251,6 +268,9 @@ simultaneously. These are historical rounded observations, not predicted values 
 # Part C — local counts and reduction {style="text-align: center;"}
 
 ## A shared counter: predict the result
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
@@ -343,6 +363,9 @@ Static version of this figure: ../images/lots_reduce.svg.
 :::
 
 ## Return local counts, then reduce {#reduce}
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
@@ -366,6 +389,9 @@ counter updated concurrently during the reduction. The helper is supplied in the
 :::
 
 ## Atomic updates or local counts?
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
@@ -374,6 +400,8 @@ hits = Threads.Atomic{Int}(0)
 Threads.atomic_add!(hits, 1)   # explicit atomic increment
 ```
 
+Python: no atomic integer; guard `hits += 1` with a `threading.Lock()`.
+
 | Approach | Shared updates |
 |---|---|
 | Atomic counter | One atomic update per hit |
@@ -381,7 +409,7 @@ Threads.atomic_add!(hits, 1)   # explicit atomic increment
 
 . . .
 
-Reference observation: atomic version **5 to 7× slower than sequential** at 22 worker threads.
+Course machine: atomic version **5–7× slower than sequential**.
 
 ::: {.notes}
 ▶ Script: cell "Atomic updates or local counts". An Atomic container does not turn hits += 1
@@ -391,6 +419,9 @@ property of atomics. Use atomic operations when appropriate; measure their conte
 :::
 
 ## The reduction pattern in Python
+::: {.run .py}
+▶ 2
+:::
 
 . . .
 
@@ -416,15 +447,17 @@ local activity files are intended to run cell by cell in VS Code/Jupyter.
 ## ✏️ π in batches {#a3c}
 
 :::{.nonincremental}
-- **Question:** eight fixed batches; 1, 2, 4 process workers. What speedups do you predict?
+- **Question:** eight batches on 1, 2, 4 processes: what speedups?
 - **Predict:** the three speedups.
 - **Do:** write the submission and the reduction; check the count.
-- **Write down:** counts · times for 1 / 2 / 4 workers · an explanation · [protocol](1_compilation_and_types.qmd#/card)
+- **Write down:** times · speedups · one explanation · [protocol](1_compilation_and_types.qmd#/card)
 :::
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_cpu_python_todo.ipynb) · [local .py](../activities/release/3_cpu_python_todo.py) · [Julia, Part B](../activities/release/3_concurrency_julia_todo.jl) · **30 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_cpu_python_todo.ipynb){.py} ([download](../activities/release/3_cpu_python_todo.py)) · [Julia](../activities/release/3_concurrency_julia_todo.jl){.jl} (Part B) · **30 min**
+:::
 
 ::: {.notes}
 Python uses processes (pure-Python loop, GIL): the timer includes starting them. The Python batches and
@@ -455,10 +488,13 @@ separately and assesses π statistically. Do not promise identical random sample
 # Part D — explain the speedup {style="text-align: center;"}
 
 ## Scaling: measurements before explanations
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
-Illustrative timings on the course machine:
+Course machine:
 
 | Julia worker threads | 1 | 2 | 4 | 22 |
 |---|---|---|---|---|
@@ -506,7 +542,7 @@ can also reduce the speedup. This model is a reference, not an explanation of ev
 
 . . .
 
-> Completion time depends on the last task to finish. Smaller tasks can also add overhead.
+> The slowest task sets the completion time.
 
 ::: {.notes}
 The reference laptop has unequal cores: 6 fast, 8 medium, 2 slower physical cores. One measured
@@ -552,14 +588,14 @@ NumPy: inspect existing library parallelism and measure. The project sketch shou
 worker resources and which data is shared. Do not equate the number of tasks and workers.
 :::
 
-[Script](../scripts/3_threads_and_concurrency.jl) · [Julia notebook](../pluto/3_threads_and_concurrency.jl) · [Python notebook](../python/3_threads_and_concurrency_python.ipynb) · **Next:** [Memory and batching](4_memory_and_batching.qmd)
+**Next:** [Memory and batching](4_memory_and_batching.qmd)
 
 # Only if time {#appendix style="text-align: center;"}
 
 ## ✏️ A slow server {#a3d}
 
 :::{.nonincremental}
-- **Question:** one request takes 0.2 s. How long do two requests at once take? Twenty?
+- **Question:** one request takes 0.2 s. Two at once? Twenty?
 - **Predict:** each cell before running it.
 - **Do:** write `fetch_all`; then swap `concurrent` for `serial`.
 - **Write down:** your times · where the waiting happened. 📋 [card](1_compilation_and_types.qmd#/card)
@@ -567,7 +603,9 @@ worker resources and which data is shared. Do not equate the number of tasks and
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_server_python_todo.ipynb) · [local .py](../activities/release/3_server_python_todo.py) · [Julia](../activities/release/3_server_julia_todo.jl) · **20 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/3_server_python_todo.ipynb){.py} ([download](../activities/release/3_server_python_todo.py)) · [Julia](../activities/release/3_server_julia_todo.jl){.jl} · **20 min**
+:::
 
 [π board: run the last cell of the activity, then <a href="http://localhost:9000/" target="_blank">open the board</a>]{style="font-size: 0.5em; opacity: 0.6;"}
 

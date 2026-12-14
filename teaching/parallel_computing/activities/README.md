@@ -8,7 +8,7 @@ They are formative, not graded. A gain or a slowdown is acceptable when explaine
 
 | Session | Core activities | Optional alternative |
 |---|---|---|
-| 1 | Python warmup (20 min), diagnostic (20 min) | Julia warmup; dispatch extension |
+| 1 | Python warmup (20 min), diagnostic (20 min) | Julia warmup and diagnostic; dispatch extension |
 | 2 | Python I/O (20 min), CPU lots/reduction (30 min), race discussion | Julia concurrency parts A/B; a slow local server, Python or Julia (no Internet) |
 | 3 | Python locality (20 min), batching (20 min), GPU/analysis (30 min) | Julia locality/GPU |
 

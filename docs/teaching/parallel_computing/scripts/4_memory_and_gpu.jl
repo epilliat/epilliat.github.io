@@ -4,6 +4,7 @@
 # Cells: `#%%` (Alt+Enter in VS Code). Needs BenchmarkTools and CUDA.jl installed
 # (`Pkg.add("CUDA")`), even without a card: the GPU cells then skip.
 # Sections 1–3 (+ two optional cells) = memory deck, 4–7 = GPU deck.
+# ▶ Numbered sections match the ▶ badges on the slides and the Python notebook.
 # =============================================================================
 
 #%% 0. Getting started

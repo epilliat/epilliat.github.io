@@ -95,7 +95,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-8861debc0ea4df1cd525e94b7712d9b7.css">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-adaff3dc4df65ed44485762108783ff0.css">
   <link rel="stylesheet" href="../../../styles.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -215,7 +215,10 @@ Emmanuel Pilliat — ENSAI 3A
 <li>Choose a <strong>batch size</strong> using time and memory constraints. <a href="#/a5">Batching activity</a></li>
 </ol>
 <div class="fragment">
-<p><a href="../scripts/4_memory_and_gpu.jl">Script</a> · <a href="../pluto/4_memory_and_gpu.jl">Julia notebook</a> · <a href="../python/4_memory_and_gpu_python.ipynb">Python notebook</a> · <a href="#/appendix">Optional references</a></p>
+<p><a href="#/appendix">Optional references</a></p>
+<div class="legend">
+<p>▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files</p>
+</div>
 <aside class="notes">
 <p>Session 3, minutes 0–95, including the two activities. Start with a ten-minute recall: where are the data: caches, RAM, GPU memory? Compilation and task splitting do not remove data-movement costs. One script and one notebook cover both this chapter and the GPU chapter.</p>
 <style type="text/css">
@@ -278,7 +281,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>The core looks in L1, then L2, then L3, then RAM. Smaller memories are closer to the core.</p>
+<p>The core looks in L1, then L2, L3, RAM: smaller is closer.</p>
 </blockquote>
 <aside class="notes">
 <p>Indicative orders of magnitude, not specifications for every processor. Registers: x86-64 has 16 general-purpose 64-bit registers and 16 vector registers (256 bits with AVX2, as on the reference laptop). Cache sharing differs by level and core design. Reference laptop: 24 MiB shared L3; L1d 544 KiB in 14 instances, L2 18 MiB in 9 instances. Do not interpret aggregate cache sizes as a single core’s cache. Access latency is not the mean time per element in a streaming loop.</p>
@@ -298,13 +301,13 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="who-decides-where-data-live" class="slide level2">
 <h2>Who decides where data live?</h2>
 <ul>
-<li class="fragment"><strong>Registers:</strong> the compiler. In <code>s += a[i]</code>, the local variable <code>s</code> stays in a register.</li>
-<li class="fragment"><strong>L1, L2, L3:</strong> the hardware, automatically. No instruction says “keep this array in L2”.</li>
+<li class="fragment"><strong>Registers:</strong> the compiler (<code>s</code> in <code>s += a[i]</code>).</li>
+<li class="fragment"><strong>L1, L2, L3:</strong> the hardware, automatically.</li>
 <li class="fragment"><strong>You:</strong> indirectly, through access order, data size and reuse.</li>
 </ul>
 <div class="fragment">
 <blockquote>
-<p>On a GPU, part of this is explicit: a fast on-chip <strong>shared memory</strong> is managed by the programmer.</p>
+<p>On a GPU, the programmer manages a fast on-chip <strong>shared memory</strong>.</p>
 </blockquote>
 <aside class="notes">
 <p>When registers run out, the compiler “spills” variables to the stack, which in practice lives in L1. The compiler inspection of module 1 (optional section) shows the accumulator in a register (xmm/ymm). Expert hints exist but are out of scope: prefetch instructions, stores that bypass the cache, cache partitioning on servers. The two experiments of this deck act on access order and reuse. GPU (NVIDIA): registers per thread, shared memory per block of threads (explicit, e.g. CuStaticSharedArray in CUDA.jl), global memory = VRAM, plus automatic L1/L2 caches. Not used in this course. A warp is a group of 32 threads executing together, not a memory level.</p>
@@ -367,6 +370,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="repeated-sums-as-the-array-grows" class="slide level2">
 <h2>Repeated sums as the array grows</h2>
+<div class="run jl">
+<p>▶ 1</p>
+</div>
 <div class="fragment">
 <p>Sum an array repeatedly, varying its footprint from <strong>8 KiB to 64 MiB</strong>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>passes</span>
@@ -374,6 +380,7 @@ Emmanuel Pilliat — ENSAI 3A
 <span id="cb1-3"><a></a>        s <span class="op">+=</span> a[i]</span>
 <span id="cb1-4"><a></a>    <span class="cf">end</span></span>
 <span id="cb1-5"><a></a><span class="cf">end</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python: the same loop inside an <code>@njit</code> function.</p>
 </div>
 <div class="fragment">
 <blockquote>
@@ -444,8 +451,8 @@ Emmanuel Pilliat — ENSAI 3A
 <h2>Latency is not time per element</h2>
 <ul>
 <li class="fragment"><strong>Latency:</strong> delay until one requested value is available.</li>
-<li class="fragment"><strong>Transfer unit:</strong> RAM sends a whole cache line (64 bytes) in one burst over the <strong>bus</strong> (the wires between RAM and the chip), a few bytes per step.</li>
-<li class="fragment"><strong>Processing rate:</strong> in an in-order scan, the CPU requests the next lines before they are needed, so the waits overlap.</li>
+<li class="fragment"><strong>Transfer unit:</strong> a 64-byte <strong>cache line</strong>, sent over the <strong>bus</strong> (wires between RAM and chip).</li>
+<li class="fragment"><strong>In-order scan:</strong> the CPU requests the next lines early; the waits overlap.</li>
 </ul>
 <div class="fragment">
 <blockquote>
@@ -473,6 +480,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="two-loop-orders-the-same-sum" class="slide level2">
 <h2>Two loop orders, the same sum</h2>
+<div class="run py jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <p>Sum an 8000×8000 matrix, two loop orders:</p>
 </div>
@@ -522,9 +532,9 @@ Emmanuel Pilliat — ENSAI 3A
 <li><strong>Write down:</strong> speedup · contiguous index · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">measurement protocol</a></li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_locality_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/4_locality_python_todo.py">local .py</a> · <a href="../activities/release/4_locality_julia_todo.jl">Julia</a> · <strong>20 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_locality_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/4_locality_python_todo.py">download</a>) · <a href="../activities/release/4_locality_julia_todo.jl" class="jl">Julia</a> · <strong>20 min</strong></p>
+</div>
 <aside class="notes">
 <p>Collect predictions on the board BEFORE anyone opens the notebook. The two tracks give opposite answers: put one Python and one Julia result side by side in the debrief. Python uses Numba-compiled loops so the interpreter does not dominate the comparison. Compile/warm up before timing. Those who finish early: shrink the matrix and observe whether the gap decreases.</p>
 <style type="text/css">
@@ -587,6 +597,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="test-the-effect-of-matrix-size" class="slide level2">
 <h2>Test the effect of matrix size</h2>
+<div class="run jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <p>If locality matters, how should the difference change for a smaller matrix?</p>
 </div>
@@ -639,6 +652,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="one-example-or-a-batch" class="slide level2">
 <h2>One example or a batch?</h2>
+<div class="run py jl">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb4"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a></a>y <span class="op">=</span> W <span class="op">*</span> x     <span class="co"># one example</span></span>
 <span id="cb4-2"><a></a>Y <span class="op">=</span> W <span class="op">*</span> X     <span class="co"># B examples, stored as columns</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -672,9 +688,9 @@ Emmanuel Pilliat — ENSAI 3A
 <li><strong>Write down:</strong> time/example · buffers · choice of <code>B</code> · <a href="../../../teaching/parallel_computing/slides/1_compilation_and_types.html#/card">protocol</a></li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_batching_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/4_batching_python_todo.py">local .py</a> · <strong>20 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_batching_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/4_batching_python_todo.py">download</a>) · <strong>20 min</strong></p>
+</div>
 <aside class="notes">
 <p>Same reference as the slides: one matrix-vector product per example, BLAS threads fixed to 1 and recorded. The smaller W is deliberate (time, memory on Colab). Do not announce a direction.</p>
 <style type="text/css">
@@ -733,7 +749,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>Compare the trend with your measurements. Larger batches give <strong>diminishing returns</strong> here.</p>
+<p>Larger batches: <strong>diminishing returns</strong> here.</p>
 </blockquote>
 <aside class="notes">
 <p>Rounded BenchmarkTools minimum timings on the course laptop. The reference is single-vector GEMV. B=1 as a one-column matrix product took 2551.8 µs in this run; it is intentionally omitted to avoid confusing it with the 1090-µs vector reference. The activity uses a smaller W (4 MiB), fixed BLAS threads and the same total of 128 examples. A gain can remain even if W fits in L3: cache reuse at other levels and call overhead also matter. A plateau alone does not identify the limiting resource. Vary dimensions and BLAS threads to test it.</p>
@@ -796,8 +812,11 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="library-routines-can-adapt-to-layout" class="slide level2">
 <h2>Library routines can adapt to layout</h2>
+<div class="run py">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
-<p>Compare an explicit <strong>compiled loop</strong> with a library reduction on the same array layouts.</p>
+<p>Compiled loop vs library reduction, same layouts:</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -819,7 +838,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>Inspect the layout and measure the <strong>operation</strong>; library routines need not follow your loop order.</p>
+<p>Library routines need not follow your loop order: <strong>measure</strong>.</p>
 </blockquote>
 <aside class="notes">
 <p>Python notebook: compiled locality loops, then this optional library/layout comparison. The historical 8000² reduction ratio was about 1×; a mismatched copy was 13.2× slower. Those are observations, not properties of all NumPy reductions. A library can choose traversal and blocking strategies; the comparison is explicit loops versus optimized routines, not Python versus Julia. Views and strides still matter. Verify outputs within tolerance before timing.</p>
@@ -838,9 +857,13 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="reuse-output-buffers-when-beneficial" class="slide level2">
 <h2>Reuse output buffers when beneficial</h2>
+<div class="run py jl">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb5"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a></a>z <span class="op">=</span> <span class="fl">2</span> <span class="op">.*</span> x <span class="op">.+</span> y      <span class="co"># allocate an output array</span></span>
 <span id="cb5-2"><a></a>z <span class="op">.=</span> <span class="fl">2</span> <span class="op">.*</span> x <span class="op">.+</span> y     <span class="co"># reuse the existing output</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>NumPy: <code>np.multiply(x, 2, out=z); np.add(z, y, out=z)</code>, two passes, not fused.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -884,6 +907,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="arithmetic-intensity-flop-per-byte" class="slide level2">
 <h2>Arithmetic intensity: FLOP per byte</h2>
+<div class="run py jl">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
 <p>Idealized Float64 traffic, ignoring lower-order terms:</p>
 <table class="caption-top">
@@ -936,7 +962,7 @@ Emmanuel Pilliat — ENSAI 3A
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-
+<p>▶ Follow along: <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/4_memory_and_gpu_python.ipynb" class="py">Python</a> (<a href="../python/4_memory_and_gpu_python.ipynb">download</a>) · <a href="../scripts/4_memory_and_gpu.jl" class="jl">Julia</a></p>
 </div>
 </div></div>
 

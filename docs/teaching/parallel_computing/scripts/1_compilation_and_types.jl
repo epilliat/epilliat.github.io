@@ -2,6 +2,7 @@
 # Measure before optimizing — compilation, timings and whole-program speedup
 # ⚠ KEEP IN SYNC with `pluto/1_compilation_and_types.jl` (same code, two formats).
 # Cells: `#%%` (Alt+Enter in VS Code). Needs BenchmarkTools.
+# ▶ Numbered sections match the ▶ badges on the slides and the Python notebook.
 # =============================================================================
 
 #%% 0. Getting started

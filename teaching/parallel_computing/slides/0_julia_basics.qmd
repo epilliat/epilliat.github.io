@@ -1,6 +1,6 @@
 ---
 title: "0 — Julia for Python users"
-subtitle: "Read the demonstrations in Julia; exercises in Python"
+subtitle: "Read Julia demos; do the exercises in Python or Julia"
 author: "Emmanuel Pilliat — ENSAI 3A"
 format:
   revealjs:
@@ -8,6 +8,7 @@ format:
     callout-icon: false
     slide-number: true
     theme: [default, ../custom.scss]
+    footer: '▶ Follow along: [Julia](../scripts/0_julia_basics.jl){.jl}'
 smaller: false
 css: ../../../styles.css
 ---
@@ -21,7 +22,7 @@ Uniform points in the unit square: count those with $x^2+y^2\leq1$.
 {{< include _monte_carlo.qmd >}}
 
 ::: {.notes}
-15-minute introduction. Julia is used for demonstrations; Python is the common exercise track.
+15-minute introduction. Julia is used for demonstrations; exercises exist in Python (common track) and, for most of them, in Julia.
 Students only need to read the Julia code. Two minutes here: increase n, then request a new sample.
 The filled points are inside the quarter disk; the hollow points are outside. The animation
 shows the count and 4 × hits/n. The seeded generator is for illustration, not a scientific RNG demonstration.
@@ -30,6 +31,9 @@ reference table and a return to the loop. The remaining slides are optional refe
 :::
 
 ## One loop throughout the course {#loop}
+::: {.run .jl}
+▶ 1
+:::
 
 . . .
 
@@ -51,6 +55,11 @@ end
 
 > What does this function return? Which syntax differs from Python?
 
+::: {.legend}
+▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+:::
+
+
 ::: {.notes}
 ▶ Script: cell "1. Monte-Carlo π". Identify the input n and returned integer count.
 List the syntax students notice before explaining it: function, end, 1:n, ^, ≤, +=.
@@ -59,6 +68,9 @@ the returned fraction by 4 estimates π.
 :::
 
 ## Reading the loop
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
@@ -82,6 +94,9 @@ The 1-based indexing convention concerns arrays, not all ranges; see the referen
 :::
 
 ## Two tools for later demonstrations
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
@@ -100,6 +115,8 @@ The 1-based indexing convention concerns arrays, not all ranges; see the referen
 @time count_in_disk(10^7)
 ```
 
+Python (Jupyter): `%time count_in_disk(10**7)`
+
 ::: {.notes}
 ▶ Script: cells "Broadcasting — the dot" and "Macros start with @".
 xs = [1.0, 4.0, 9.0]. Julia broadcasting also works with functions you define.
@@ -109,6 +126,9 @@ Do not interpret the timing now. Detailed broadcasting and mutation are in the r
 :::
 
 ## Python → Julia {#python-julia}
+::: {.run .jl}
+▶ 2
+:::
 
 ::: {.nonincremental}
 | Python | Julia |
@@ -117,26 +137,28 @@ Do not interpret the timing now. Detailed broadcasting and mutation are in the r
 | `for _ in range(n):` | `for _ in 1:n … end` |
 | `x**2` | `x^2` |
 | `v[0]` / `v[-1]` | `v[1]` / `v[end]` |
-| `np.sqrt(xs)` | `sqrt.(xs)` |
 :::
 
 . . .
 
-> [Back to the loop](#loop): why does `4 * count_in_disk(n) / n` estimate π?
+> [Back to the loop](#loop): why does it estimate π?
 
 . . .
 
-[Julia reference](#reference) · [Script](../scripts/0_julia_basics.jl) · [Notebook](../pluto/0_julia_basics.jl) · **Next:** [Measure before optimizing](1_compilation_and_types.qmd)
+[Overview](course.qmd) · [Reference](#reference) · **Next:** [Measure](1_compilation_and_types.qmd)
 
 ::: {.notes}
 ▶ Script: cell "Python → Julia". Return to #loop for a short verbal explanation, then go to
 module 1 using this slide's link. First/last indexing is for the standard arrays used here.
-Exercises remain in Python; writing Julia is optional.
+Exercises can be done in Python or Julia; writing Julia is optional.
 :::
 
 # Julia syntax reference {#reference style="text-align: center;"}
 
 ## Variables and types
+::: {.run .jl}
+▶ 3
+:::
 
 ::: {.nonincremental}
 
@@ -331,6 +353,21 @@ using Pkg
 Pkg.add("BenchmarkTools")  # install once in this environment
 using BenchmarkTools       # load the package
 ```
+:::
+
+## Number types form a tree {#types}
+
+![](../images/number_types.svg){width="85%" fig-alt="Julia number types: Number, then Complex and Real; Real splits into AbstractFloat, Integer, Rational and AbstractIrrational."}
+
+```julia
+Float64 <: Real        # true
+supertype(Float64)     # AbstractFloat
+subtypes(Integer)      # Bool, Signed, Unsigned
+```
 
 [Back to the reference table](#python-julia) · [Next module](1_compilation_and_types.qmd)
+
+::: {.notes}
+Above Number is Any. Complex{T} and Rational{T} are concrete for each T (Complex{Float64}).
+A method written for an abstract type, f(x::Real), accepts every type below it: see the dispatch module.
 :::

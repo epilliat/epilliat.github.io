@@ -95,7 +95,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-8861debc0ea4df1cd525e94b7712d9b7.css">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-adaff3dc4df65ed44485762108783ff0.css">
   <link rel="stylesheet" href="../../../styles.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -209,6 +209,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="path" class="slide level2">
 <h2>One function, several methods</h2>
+<div class="run py jl">
+<p>▶ 1</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a></a><span class="kw">abstract type</span> Shape <span class="kw">end</span></span>
 <span id="cb1-2"><a></a><span class="kw">struct</span> Circle <span class="op">&lt;:</span><span class="dt"> Shape</span></span>
@@ -228,6 +231,9 @@ Emmanuel Pilliat — ENSAI 3A
 <blockquote>
 <p>A function can have several <strong>methods</strong>. Argument types determine which method is called.</p>
 </blockquote>
+<div class="legend">
+<p>▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files</p>
+</div>
 <aside class="notes">
 <p>20-minute core, session 1 minutes 150–170. Explain how type information affects compiled code. ▶ Script: cell “1. One function, several methods”. Start directly from the definitions. Shape is abstract: Circle and Rectangle are its concrete subtypes. Do not contrast method ownership or syntax as a performance explanation. Next: multiple arguments, then when a call can be resolved. Python exercises are optional for this short language-specific module.</p>
 <style type="text/css">
@@ -245,6 +251,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="dispatch-uses-all-argument-types" class="slide level2">
 <h2>Dispatch uses all argument types</h2>
+<div class="run py jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb2"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a></a><span class="fu">collide</span>(a<span class="op">::</span><span class="dt">Circle</span>,    b<span class="op">::</span><span class="dt">Circle</span>)    <span class="op">=</span> <span class="st">"two circles"</span></span>
 <span id="cb2-2"><a></a><span class="fu">collide</span>(a<span class="op">::</span><span class="dt">Circle</span>,    b<span class="op">::</span><span class="dt">Rectangle</span>) <span class="op">=</span> <span class="st">"circle and rectangle"</span></span>
@@ -273,6 +282,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="when-can-the-compiler-resolve-the-call" class="slide level2">
 <h2>When can the compiler resolve the call?</h2>
+<div class="run jl">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb3"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a></a>circles <span class="op">=</span> [<span class="fu">Circle</span>(r) for r <span class="kw">in</span> <span class="fu">rand</span>(<span class="fl">1000</span>)]</span>
 <span id="cb3-2"><a></a>concrete <span class="op">=</span> circles                         <span class="co"># Vector{Circle}</span></span>
@@ -301,8 +313,11 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="same-values-different-performance" class="slide level2">
 <h2>Same values, different performance</h2>
+<div class="run jl">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
-<p>Reference observation, 1000 circles, warmed-up calls on the course laptop:</p>
+<p>1000 circles, course laptop:</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -346,6 +361,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="global-variable-or-argument" class="slide level2">
 <h2>Global variable or argument?</h2>
+<div class="run jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb5"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a></a>glob <span class="op">=</span> <span class="fu">rand</span>(<span class="fl">1000</span>)    <span class="co"># non-constant global, without a type annotation</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="columns">
@@ -388,6 +406,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="which-types-could-the-compiler-infer" class="slide level2">
 <h2>Which types could the compiler infer?</h2>
+<div class="run jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <p>Selected types from <code>@code_warntype</code>:</p>
 <table class="caption-top">
@@ -423,7 +444,7 @@ Emmanuel Pilliat — ENSAI 3A
 <p>Unknown types can require <strong>dynamic calls inside the loop</strong>.</p>
 </blockquote>
 <aside class="notes">
-<p>▶ Script: cells “Inspect inferred types” and “Measure global and argument versions”. Historical rounded times on the course laptop, warmed-up calls. Inspect the loop’s types, not only the output color. The complete diagnostic stays in the script and notebook. In this example dynamic indexing/arithmetic and boxing contribute to both time and allocations. An argument lets Julia specialize for the supplied array type. The ratio is an observation, not a general claim about Python or about every global variable.</p>
+<p>▶ Script: cells “Inspect inferred types” and “Measure global and argument versions”. Python analogue: CPython infers no types; Numba shows them with f.inspect_types(). Historical rounded times on the course laptop, warmed-up calls. Inspect the loop’s types, not only the output color. The complete diagnostic stays in the script and notebook. In this example dynamic indexing/arithmetic and boxing contribute to both time and allocations. An argument lets Julia specialize for the supplied array type. The ratio is an observation, not a general claim about Python or about every global variable.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -447,7 +468,9 @@ Emmanuel Pilliat — ENSAI 3A
 <p>Measure first; inspect inferred types when needed.</p>
 </div>
 <div class="fragment">
-<p><a href="../scripts/2_dispatch_vs_oop.jl">Script</a> · <a href="../pluto/2_dispatch_vs_oop.jl">Julia notebook</a> · <a href="../python/2_dispatch_vs_oop_python.ipynb">Python examples</a> · <a href="../activities/release/2_dispatch_julia_todo.jl">Optional activity</a></p>
+<div class="activity">
+<p>✏️ Optional activity: <a href="../activities/release/2_dispatch_julia_todo.jl" class="jl">Julia</a></p>
+</div>
 <aside class="notes">
 <p>Two practical rules, not a requirement to annotate every argument with a concrete type. A generic method such as area(c::Shape) can still specialize on its actual argument type. The issue illustrated above is unknown types inside a hot loop, not generic interfaces. <span class="citation" data-cites="btime">@btime</span> mysum($v) supplies the input value rather than including global lookup in the benchmark. Later, array argument types select the GPU implementation of the same mathematical operation.</p>
 <style type="text/css">
@@ -469,7 +492,7 @@ Emmanuel Pilliat — ENSAI 3A
 <p>“Python: 0.31 s on my laptop. Julia: 0.004 s on a server. Julia is 77× faster.”</p>
 <ol type="1">
 <li class="fragment">Which <strong>three checks</strong> are needed for a fair comparison?</li>
-<li class="fragment">For your project, name <strong>one block to time</strong> and the input you will use.</li>
+<li class="fragment">For your project, name the <strong>blocks to time</strong> and the input you will use.</li>
 </ol>
 </div>
 <div class="fragment">
@@ -496,6 +519,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="the-missing-argument-pair" class="slide level2">
 <h2>The missing argument pair</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb8"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a></a><span class="fu">collide</span>(<span class="fu">Rectangle</span>(<span class="fl">1.0</span>, <span class="fl">1.0</span>), <span class="fu">Circle</span>(<span class="fl">2.0</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>What happens? How would you declare symmetry?</p>
@@ -520,6 +546,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="a-new-operation-on-existing-types" class="slide level2">
 <h2>A new operation on existing types</h2>
+<div class="run py jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb10"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a></a><span class="fu">perimeter</span>(c<span class="op">::</span><span class="dt">Circle</span>)    <span class="op">=</span> <span class="fl">2</span>π <span class="op">*</span> c.r</span>
 <span id="cb10-2"><a></a><span class="fu">perimeter</span>(r<span class="op">::</span><span class="dt">Rectangle</span>) <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> (r.L <span class="op">+</span> r.w)</span>
@@ -547,8 +576,12 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="list-a-functions-methods" class="slide level2">
 <h2>List a function’s methods</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb11"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a></a><span class="fu">methods</span>(area)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python <code>singledispatch</code>: <code>perimeter.registry.keys()</code></p>
 </div>
 <div class="fragment">
 <blockquote>
@@ -575,7 +608,7 @@ Emmanuel Pilliat — ENSAI 3A
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-
+<p>▶ Follow along: <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/2_dispatch_vs_oop_python.ipynb" class="py">Python</a> (<a href="../python/2_dispatch_vs_oop_python.ipynb">download</a>) · <a href="../scripts/2_dispatch_vs_oop.jl" class="jl">Julia</a></p>
 </div>
 </div></div>
 

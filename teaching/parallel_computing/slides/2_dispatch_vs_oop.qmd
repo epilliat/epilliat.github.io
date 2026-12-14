@@ -8,11 +8,15 @@ format:
     callout-icon: false
     slide-number: true
     theme: [default, ../custom.scss]
+    footer: '▶ Follow along: [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/2_dispatch_vs_oop_python.ipynb){.py} ([download](../python/2_dispatch_vs_oop_python.ipynb)) · [Julia](../scripts/2_dispatch_vs_oop.jl){.jl}'
 smaller: false
 css: ../../../styles.css
 ---
 
 ## One function, several methods {#path}
+::: {.run .py .jl}
+▶ 1
+:::
 
 . . .
 
@@ -36,6 +40,10 @@ area(Circle(2.0))             # Python OOP: shape.area()
 
 > A function can have several **methods**. Argument types determine which method is called.
 
+::: {.legend}
+▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+:::
+
 ::: {.notes}
 20-minute core, session 1 minutes 150–170. Explain how type information affects compiled code.
 ▶ Script: cell "1. One function, several methods". Start directly from the definitions.
@@ -45,6 +53,9 @@ can be resolved. Python exercises are optional for this short language-specific 
 :::
 
 ## Dispatch uses all argument types
+::: {.run .py .jl}
+▶ 2
+:::
 
 . . .
 
@@ -69,6 +80,9 @@ That logic can be implemented with conditionals, external functions or dispatch 
 :::
 
 ## When can the compiler resolve the call?
+::: {.run .jl}
+▶ 3
+:::
 
 . . .
 
@@ -97,10 +111,13 @@ are reused rather than regenerating radii. Verify the two totals before interpre
 :::
 
 ## Same values, different performance
+::: {.run .jl}
+▶ 3
+:::
 
 . . .
 
-Reference observation, 1000 circles, warmed-up calls on the course laptop:
+1000 circles, course laptop:
 
 | Element type | Time | Storage and calls |
 |---|---|---|
@@ -122,6 +139,9 @@ inside a performance-critical loop.
 :::
 
 ## Global variable or argument?
+::: {.run .jl}
+▶ 4
+:::
 
 . . .
 
@@ -165,6 +185,9 @@ Use sum_arg(glob) to hold the input fixed. The result must agree before comparin
 :::
 
 ## Which types could the compiler infer?
+::: {.run .jl}
+▶ 4
+:::
 
 . . .
 
@@ -184,6 +207,7 @@ Reference: **~118 µs, ~4000 allocations** versus **~0.92 µs, 0 allocations**.
 
 ::: {.notes}
 ▶ Script: cells "Inspect inferred types" and "Measure global and argument versions".
+Python analogue: CPython infers no types; Numba shows them with f.inspect_types().
 Historical rounded times on the course laptop, warmed-up calls. Inspect the loop's types,
 not only the output color. The complete diagnostic stays in the script and notebook.
 In this example dynamic indexing/arithmetic and boxing contribute to both time and allocations.
@@ -202,7 +226,9 @@ Measure first; inspect inferred types when needed.
 
 . . .
 
-[Script](../scripts/2_dispatch_vs_oop.jl) · [Julia notebook](../pluto/2_dispatch_vs_oop.jl) · [Python examples](../python/2_dispatch_vs_oop_python.ipynb) · [Optional activity](../activities/release/2_dispatch_julia_todo.jl)
+::: {.activity}
+✏️ Optional activity: [Julia](../activities/release/2_dispatch_julia_todo.jl){.jl}
+:::
 
 ::: {.notes}
 Two practical rules, not a requirement to annotate every argument with a concrete type.
@@ -219,7 +245,7 @@ Later, array argument types select the GPU implementation of the same mathematic
 “Python: 0.31 s on my laptop. Julia: 0.004 s on a server. Julia is 77× faster.”
 
 1. Which **three checks** are needed for a fair comparison?
-2. For your project, name **one block to time** and the input you will use.
+2. For your project, name the **blocks to time** and the input you will use.
 
 . . .
 
@@ -236,6 +262,9 @@ The candidate blocks will be used in the project discussion in session 3.
 # Optional dispatch examples {#appendix style="text-align: center;"}
 
 ## The missing argument pair
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
@@ -261,6 +290,9 @@ reactivity would make the earlier error disappear before it can be discussed.
 :::
 
 ## A new operation on existing types
+::: {.run .py .jl}
+▶ 5
+:::
 
 . . .
 
@@ -283,12 +315,17 @@ alone establishes a performance difference. Visitor and the expression problem a
 :::
 
 ## List a function's methods
+::: {.run .jl}
+▶ 5
+:::
 
 . . .
 
 ```julia
 methods(area)
 ```
+
+Python `singledispatch`: `perimeter.registry.keys()`
 
 . . .
 

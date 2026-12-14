@@ -8,6 +8,7 @@ format:
     callout-icon: false
     slide-number: true
     theme: [default, ../custom.scss]
+    footer: '▶ Follow along: [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/4_memory_and_gpu_python.ipynb){.py} ([download](../python/4_memory_and_gpu_python.ipynb)) · [Julia](../scripts/4_memory_and_gpu.jl){.jl}'
 smaller: false
 css: ../../../styles.css
 ---
@@ -22,7 +23,11 @@ css: ../../../styles.css
 
 . . .
 
-[Script](../scripts/4_memory_and_gpu.jl) · [Julia notebook](../pluto/4_memory_and_gpu.jl) · [Python notebook](../python/4_memory_and_gpu_python.ipynb) · [Optional references](#appendix)
+[Optional references](#appendix)
+
+::: {.legend}
+▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+:::
 
 ::: {.notes}
 Session 3, minutes 0–95, including the two activities. Start with a ten-minute recall:
@@ -46,7 +51,7 @@ data-movement costs. One script and one notebook cover both this chapter and the
 
 . . .
 
-> The core looks in L1, then L2, then L3, then RAM. Smaller memories are closer to the core.
+> The core looks in L1, then L2, L3, RAM: smaller is closer.
 
 ::: {.notes}
 Indicative orders of magnitude, not specifications for every processor. Registers: x86-64 has
@@ -59,13 +64,13 @@ Access latency is not the mean time per element in a streaming loop.
 
 ## Who decides where data live?
 
-- **Registers:** the compiler. In `s += a[i]`, the local variable `s` stays in a register.
-- **L1, L2, L3:** the hardware, automatically. No instruction says "keep this array in L2".
+- **Registers:** the compiler (`s` in `s += a[i]`).
+- **L1, L2, L3:** the hardware, automatically.
 - **You:** indirectly, through access order, data size and reuse.
 
 . . .
 
-> On a GPU, part of this is explicit: a fast on-chip **shared memory** is managed by the programmer.
+> On a GPU, the programmer manages a fast on-chip **shared memory**.
 
 ::: {.notes}
 When registers run out, the compiler "spills" variables to the stack, which in practice lives in L1.
@@ -96,6 +101,9 @@ working-set size and access order; merely repeating a computation does not ensur
 :::
 
 ## Repeated sums as the array grows
+::: {.run .jl}
+▶ 1
+:::
 
 . . .
 
@@ -108,6 +116,8 @@ for _ in 1:passes
     end
 end
 ```
+
+Python: the same loop inside an `@njit` function.
 
 . . .
 
@@ -145,8 +155,8 @@ behavior contribute. Do not assign every point to one cache level from timing al
 ## Latency is not time per element {#latency}
 
 - **Latency:** delay until one requested value is available.
-- **Transfer unit:** RAM sends a whole cache line (64 bytes) in one burst over the **bus** (the wires between RAM and the chip), a few bytes per step.
-- **Processing rate:** in an in-order scan, the CPU requests the next lines before they are needed, so the waits overlap.
+- **Transfer unit:** a 64-byte **cache line**, sent over the **bus** (wires between RAM and chip).
+- **In-order scan:** the CPU requests the next lines early; the waits overlap.
 
 . . .
 
@@ -171,6 +181,9 @@ prevent overlapping reads. Later, distinguish per-request latency from examples 
 # Experiment 1 — use neighboring data {style="text-align: center;"}
 
 ## Two loop orders, the same sum
+::: {.run .py .jl}
+▶ 2
+:::
 
 . . .
 
@@ -221,7 +234,9 @@ The sum is mathematically unchanged, but floating-point rounding can depend on t
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_locality_python_todo.ipynb) · [local .py](../activities/release/4_locality_python_todo.py) · [Julia](../activities/release/4_locality_julia_todo.jl) · **20 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_locality_python_todo.ipynb){.py} ([download](../activities/release/4_locality_python_todo.py)) · [Julia](../activities/release/4_locality_julia_todo.jl){.jl} · **20 min**
+:::
 
 ::: {.notes}
 Collect predictions on the board BEFORE anyone opens the notebook. The two tracks give opposite
@@ -254,6 +269,9 @@ arrays, so the preferred inner index differs. Array views can have other stride 
 :::
 
 ## Test the effect of matrix size
+::: {.run .jl}
+▶ 2
+:::
 
 . . .
 
@@ -280,6 +298,9 @@ Collect a prediction before revealing the table. Compare with smaller inputs in 
 # Experiment 2 — reuse data {style="text-align: center;"}
 
 ## One example or a batch?
+::: {.run .py .jl}
+▶ 3
+:::
 
 . . .
 
@@ -313,7 +334,9 @@ of examples fixed. Both compare with individual matrix-vector products.
 
 . . .
 
-> 🐍 [Python (Colab)](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_batching_python_todo.ipynb) · [local .py](../activities/release/4_batching_python_todo.py) · **20 min**
+::: {.activity}
+✏️ [Python](https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/4_batching_python_todo.ipynb){.py} ([download](../activities/release/4_batching_python_todo.py)) · **20 min**
+:::
 
 ::: {.notes}
 Same reference as the slides: one matrix-vector product per example, BLAS threads fixed to 1
@@ -336,7 +359,7 @@ Reference, `W` = 64 MiB: **`W * x` = 1090 µs per example**.
 
 . . .
 
-> Compare the trend with your measurements. Larger batches give **diminishing returns** here.
+> Larger batches: **diminishing returns** here.
 
 ::: {.notes}
 Rounded BenchmarkTools minimum timings on the course laptop. The reference is
@@ -381,10 +404,13 @@ but does not identify which term dominates or prove compute-bound execution.
 # Optional references {#appendix style="text-align: center;"}
 
 ## Library routines can adapt to layout
+::: {.run .py}
+▶ 3
+:::
 
 . . .
 
-Compare an explicit **compiled loop** with a library reduction on the same array layouts.
+Compiled loop vs library reduction, same layouts:
 
 | Operation | Reference observation |
 |---|---|
@@ -393,7 +419,7 @@ Compare an explicit **compiled loop** with a library reduction on the same array
 
 . . .
 
-> Inspect the layout and measure the **operation**; library routines need not follow your loop order.
+> Library routines need not follow your loop order: **measure**.
 
 ::: {.notes}
 Python notebook: compiled locality loops, then this optional library/layout comparison.
@@ -404,6 +430,9 @@ versus Julia. Views and strides still matter. Verify outputs within tolerance be
 :::
 
 ## Reuse output buffers when beneficial
+::: {.run .py .jl}
+▶ 3
+:::
 
 . . .
 
@@ -411,6 +440,8 @@ versus Julia. Views and strides still matter. Verify outputs within tolerance be
 z = 2 .* x .+ y      # allocate an output array
 z .= 2 .* x .+ y     # reuse the existing output
 ```
+
+NumPy: `np.multiply(x, 2, out=z); np.add(z, y, out=z)`, two passes, not fused.
 
 | Reference, n = 10⁷ | Time | Allocated |
 |---|---|---|
@@ -429,6 +460,9 @@ traffic. NumPy out= operations can reuse buffers, but separate calls are not gen
 :::
 
 ## Arithmetic intensity: FLOP per byte
+::: {.run .py .jl}
+▶ 3
+:::
 
 . . .
 

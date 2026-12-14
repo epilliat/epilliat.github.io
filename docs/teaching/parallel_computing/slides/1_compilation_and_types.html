@@ -95,7 +95,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-8861debc0ea4df1cd525e94b7712d9b7.css">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-adaff3dc4df65ed44485762108783ff0.css">
   <link rel="stylesheet" href="../../../styles.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -208,17 +208,17 @@ Emmanuel Pilliat — ENSAI 3A
 
 </section>
 <section id="path" class="slide level2">
-<h2>Measure, verify, choose</h2>
+<h2>Measure, check, pick what to speed up</h2>
 <ol type="1">
 <li>Explain <strong>first-call and warmed-up times</strong>. <a href="#/a1">Loop activity</a></li>
 <li>Record a <strong>measurement protocol</strong> and check the result.</li>
-<li>Choose a block using <strong>whole-program speedup</strong>. <a href="#/a2">Diagnostic activity</a></li>
+<li>Speed up the stage that takes <strong>most of the time</strong>. <a href="#/a2">Diagnostic activity</a></li>
 </ol>
 <div class="fragment">
-<p><a href="../scripts/1_compilation_and_types.jl">Script</a> · <a href="../pluto/1_compilation_and_types.jl">Julia notebook</a> · <a href="../python/1_compilation_and_types_python.ipynb">Python notebook</a></p>
-</div>
-<div class="fragment">
 <p><a href="../../../teaching/parallel_computing/slides/0_julia_basics.html">Previous: Julia syntax</a> · Optional: <a href="#/appendix-compiler">compiler</a>, <a href="#/appendix-simd">SIMD</a></p>
+<div class="legend">
+<p>▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files</p>
+</div>
 <aside class="notes">
 <p>Session 1, minutes 25–140. The first activity precedes all curves and reference times. Do not run the whole script before students predict. It contains demonstrations, not the activity. The appendices are optional and are not required for either activity or the project.</p>
 <style type="text/css">
@@ -236,6 +236,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="the-loop-to-compare" class="slide level2">
 <h2>The loop to compare</h2>
+<div class="run py jl">
+<p>▶ 1</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a></a><span class="kw">function</span> <span class="fu">mysum</span>(x)</span>
 <span id="cb1-2"><a></a>    s <span class="op">=</span> <span class="fu">zero</span>(<span class="fu">eltype</span>(x))      <span class="co"># 0.0 for Float64 input</span></span>
@@ -293,15 +296,15 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="a1" class="slide level2">
 <h2>✏️ What does a loop cost?</h2>
 <ul>
-<li><strong>Question:</strong> same sum: Python loop, <code>numpy</code>, <code>numba</code>. How many times faster is each version? What does the first call cost?</li>
-<li><strong>Predict:</strong> your ranking and one speedup, <strong>before</strong> running.</li>
+<li><strong>Question:</strong> same sum in a Python loop, <code>numpy</code>, <code>numba</code>: speedups? first-call cost?</li>
+<li><strong>Predict:</strong> the ranking, <strong>before</strong> running.</li>
 <li><strong>Do:</strong> fill the two functions, check the assertion.</li>
-<li><strong>Write down:</strong> first call · warmed-up times · speedups · one sentence explaining the gap.</li>
+<li><strong>Write down:</strong> first call · warmed-up times · speedups · one sentence on the gap.</li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_warmup_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/1_warmup_python_todo.py">local .py</a> · <a href="../activities/release/1_warmup_julia_todo.jl">Julia</a> · <strong>20 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_warmup_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/1_warmup_python_todo.py">download</a>) · <a href="../activities/release/1_warmup_julia_todo.jl" class="jl">Julia</a> · <strong>20 min</strong></p>
+</div>
 <aside class="notes">
 <p>Python is the common track; the Julia file is the same task for volunteers. Walk around: the usual blocker is <code>range(x.shape[0])</code> inside numba, not the idea.</p>
 <style type="text/css">
@@ -334,7 +337,7 @@ Emmanuel Pilliat — ENSAI 3A
 <section id="a1-debrief" class="slide level2">
 <h2>Debrief: first call and warmed-up calls</h2>
 <div class="fragment">
-<p>Course laptop, <strong>10⁶ Float64 values</strong>: per-call elapsed times (rounded).</p>
+<p>Course laptop, <strong>10⁶ Float64</strong>, time per call:</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -374,7 +377,7 @@ Emmanuel Pilliat — ENSAI 3A
 </div>
 <div class="fragment">
 <blockquote>
-<p>Compare your results. Which variants have a first-call cost? Which warmed-up speedups differ?</p>
+<p>Which variants pay a first-call cost?</p>
 </blockquote>
 <aside class="notes">
 <p>Warmed-up median = median of the last 10% of calls. Values recomputed from the existing experiences/warmup_jit/results/warmup_*.csv traces. 2000 calls per fast variant; 200 for pure Python. The first-call column is the first sample. Do not compare class-machine times with the reference as evidence of a language effect. A compilation effect is compatible with the initial spikes; CPU/cache warmup also affects timings.</p>
@@ -395,11 +398,6 @@ Emmanuel Pilliat — ENSAI 3A
 <h2>Where does the loop run?</h2>
 <div class="fragment">
 <table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Approach</th>
@@ -411,7 +409,7 @@ Emmanuel Pilliat — ENSAI 3A
 <tr class="odd">
 <td>Python <code>for</code></td>
 <td>Interpreter</td>
-<td>No native compilation of this loop</td>
+<td>None</td>
 </tr>
 <tr class="even">
 <td>NumPy</td>
@@ -421,14 +419,14 @@ Emmanuel Pilliat — ENSAI 3A
 <tr class="odd">
 <td>Numba / Julia</td>
 <td>Compiled code</td>
-<td>First call for the argument types, if needed</td>
+<td>First call, per argument types</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="fragment">
 <blockquote>
-<p>NumPy provides compiled operations; <strong>Julia and Numba also compile your own loops</strong>.</p>
+<p>NumPy compiles its operations; <strong>Julia and Numba compile your loops</strong>.</p>
 </blockquote>
 <aside class="notes">
 <p>One explanation after the experiment. A Python loop over a NumPy array still executes in the interpreter. CPython also specializes interpreter instructions; that does not compile this whole loop to native code. Julia specializations may already be available; not every first call must compile. Type-specific machine instructions are in the compiler appendix.</p>
@@ -452,10 +450,14 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="pitfall-1-including-compilation-without-saying-so" class="slide level2">
 <h2>Pitfall 1: including compilation without saying so</h2>
+<div class="run py jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb2"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a></a><span class="fu">g</span>(x) <span class="op">=</span> <span class="fu">sum</span>(abs2, x)</span>
 <span id="cb2-2"><a></a><span class="pp">@time</span> <span class="fu">g</span>(v)   <span class="co"># first call: may include compilation</span></span>
 <span id="cb2-3"><a></a><span class="pp">@time</span> <span class="fu">g</span>(v)   <span class="co"># warmed-up call</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python: <code>%time f(x)</code> twice on a new <code>@njit</code> function.</p>
 </div>
 <div class="fragment">
 <blockquote>
@@ -478,13 +480,16 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="pitfall-2-relying-on-one-measurement" class="slide level2">
 <h2>Pitfall 2: relying on one measurement</h2>
+<div class="run py jl">
+<p>▶ 2</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb3"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a></a><span class="pp">@btime</span>     <span class="fu">mysum</span>(<span class="op">$</span>v)   <span class="co"># minimum across repeated measurements</span></span>
 <span id="cb3-2"><a></a><span class="pp">@benchmark</span> <span class="fu">mysum</span>(<span class="op">$</span>v)   <span class="co"># distribution</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ul>
 <li class="fragment">Record warmup, repetitions and the <strong>reported statistic</strong>.</li>
 <li class="fragment"><code>$v</code> supplies the input value to the Julia benchmark.</li>
-<li class="fragment">Python: <code>timeit</code>, or repeated <code>perf_counter</code> measurements.</li>
+<li class="fragment">Python: <code>%timeit</code>, <code>timeit.repeat</code>, or repeated <code>perf_counter</code> measurements.</li>
 </ul>
 <aside class="notes">
 <p>▶ Script: cell “Read the timing distribution”. The minimum approximates a low-interference execution time; the median describes a typical observation. Report which one you use. BenchmarkTools performs warmup and repeated evaluations; explain globals in the dispatch module.</p>
@@ -561,6 +566,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="measuring-the-π-estimator" class="slide level2">
 <h2>Measuring the π estimator</h2>
+<div class="run py jl">
+<p>▶ 3</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb4"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a></a><span class="fu">estimate_pi</span>(n) <span class="op">=</span> <span class="fl">4</span> <span class="op">*</span> <span class="fu">count_in_disk</span>(n) <span class="op">/</span> n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ol type="1">
@@ -584,6 +592,9 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="two-complementary-checks" class="slide level2">
 <h2>Two complementary checks</h2>
+<div class="run py jl">
+<p>▶ 3</p>
+</div>
 <ul>
 <li class="fragment"><strong>Counting logic:</strong> fixed points with a known count.</li>
 <li class="fragment"><strong>Estimator:</strong> error consistent with its standard error, approximately <span class="math inline">\(1.64/\sqrt{n}\)</span>.</li>
@@ -651,9 +662,9 @@ Emmanuel Pilliat — ENSAI 3A
 <li><strong>Write down:</strong> stage times · local/overall speedups · <a href="#/card">protocol</a>.</li>
 </ul>
 <div class="fragment">
-<blockquote>
-<p>🐍 <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_diagnostic_python_todo.ipynb">Python (Colab)</a> · <a href="../activities/release/1_diagnostic_python_todo.py">local .py</a> · <strong>20 min</strong></p>
-</blockquote>
+<div class="activity">
+<p>✏️ <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/activities/release/1_diagnostic_python_todo.ipynb" class="py">Python</a> (<a href="../activities/release/1_diagnostic_python_todo.py">download</a>) · <a href="../activities/release/1_diagnostic_julia_todo.jl" class="jl">Julia</a> · <strong>20 min</strong></p>
+</div>
 <aside class="notes">
 <p>Three minutes to inspect the baseline and write the prediction. Coarse timing around stages is sufficient; this does not reintroduce profiling. The notebook supplies a vectorized candidate; choosing the target must be justified from timings.</p>
 <style type="text/css">
@@ -748,26 +759,28 @@ Emmanuel Pilliat — ENSAI 3A
 </section>
 <section id="watching-the-compiler" class="slide level2">
 <h2>Watching the compiler</h2>
+<div class="run py jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb6"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a></a><span class="fu">f</span>(x) <span class="op">=</span> <span class="fl">2</span>x <span class="op">+</span> <span class="fl">1</span></span>
 <span id="cb6-2"><a></a></span>
 <span id="cb6-3"><a></a><span class="pp">@code_lowered</span> <span class="fu">f</span>(<span class="fl">3.0</span>)   <span class="co"># desugared</span></span>
 <span id="cb6-4"><a></a><span class="pp">@code_typed</span>   <span class="fu">f</span>(<span class="fl">3.0</span>)   <span class="co"># types inferred</span></span>
 <span id="cb6-5"><a></a><span class="pp">@code_native</span>  <span class="fu">f</span>(<span class="fl">3.0</span>)   <span class="co"># assembly</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python: <code>dis.dis(f)</code> shows interpreter bytecode, not machine code.</p>
 </div>
 <div class="fragment">
 <blockquote>
 <p>Try <code>f(3.0)</code> <strong>and</strong> <code>f(3)</code>. What changes?</p>
 </blockquote>
 </div>
-<div class="fragment">
-<blockquote>
-<p>▶ Script: cells “4. Optional — type specialization” to “Step 3, with an Int”</p>
-</blockquote>
-</div>
 </section>
 <section id="same-f-two-compilations" class="slide level2 smaller">
 <h2>Same <code>f</code>, two compilations</h2>
+<div class="run jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <div class="columns">
 <div class="column" style="width:48%;">
@@ -784,16 +797,20 @@ add_int(%1, 1)</code></pre>
 </div></div>
 <ul>
 <li class="fragment">One line, <strong>two native functions</strong></li>
-<li class="fragment">The types are <strong>known at compile time</strong>, so the native code has no type check</li>
-<li class="fragment">When the types are not known, the code is <strong>type-unstable</strong>: see the dispatch module</li>
+<li class="fragment">Types <strong>known at compile time</strong>: no type check in the native code</li>
+<li class="fragment">Unknown types: <strong>type-unstable</strong> code (dispatch module)</li>
 </ul>
 </div>
 </section>
 <section id="inspecting-the-π-estimators-types" class="slide level2">
 <h2>Inspecting the π estimator’s types</h2>
+<div class="run jl">
+<p>▶ 4</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb11"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a></a><span class="pp">@code_warntype</span> <span class="fu">count_in_disk</span>(<span class="fl">1000</span>)</span>
 <span id="cb11-2"><a></a><span class="bu">Base</span>.<span class="fu">return_types</span>(estimate_pi, (<span class="dt">Int</span>,))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Python: Numba <code>f.inspect_types()</code> after a first call; CPython infers no types.</p>
 </div>
 <div class="fragment">
 <blockquote>
@@ -821,6 +838,9 @@ add_int(%1, 1)</code></pre>
 </section>
 <section id="why-is-sum-faster" class="slide level2">
 <h2>Why is <code>sum</code> faster?</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <p>Separate reference experiment: <strong>10⁵ Float64 values</strong>, warmed-up timings:</p>
 <table class="caption-top">
@@ -863,6 +883,9 @@ add_int(%1, 1)</code></pre>
 </section>
 <section id="scalar-and-simd-reductions" class="slide level2">
 <h2>Scalar and SIMD reductions</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <div class="columns">
 <div class="column" style="width:48%;">
@@ -893,6 +916,9 @@ add_int(%1, 1)</code></pre>
 </section>
 <section id="addition-order-matters" class="slide level2">
 <h2>Addition order matters</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <p>Why does the compiler preserve the order of our floating-point reduction?</p>
 </div>
@@ -921,6 +947,9 @@ add_int(%1, 1)</code></pre>
 </section>
 <section id="simd" class="slide level2">
 <h2>Allowing SIMD</h2>
+<div class="run jl">
+<p>▶ 5</p>
+</div>
 <div class="fragment">
 <div class="sourceCode" id="cb15"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a></a><span class="kw">function</span> <span class="fu">mysum_simd</span>(x)</span>
 <span id="cb15-2"><a></a>    s <span class="op">=</span> <span class="fu">zero</span>(<span class="fu">eltype</span>(x))</span>
@@ -929,7 +958,7 @@ add_int(%1, 1)</code></pre>
 <span id="cb15-5"><a></a>    <span class="cf">end</span></span>
 <span id="cb15-6"><a></a>    <span class="cf">return</span> s</span>
 <span id="cb15-7"><a></a><span class="kw">end</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p><code>@simd</code> permits reordering; <code>@inbounds</code> skips bounds checks.</p>
+<p><code>@simd</code> permits reordering; <code>@inbounds</code> skips bounds checks. Numba: <code>@njit(fastmath=True)</code> permits reordering; bounds are not checked by default.</p>
 <p>Reference: <strong>44 µs → ~4 µs</strong>. Check <code>mysum_simd(vc) ≈ sum(vc)</code>.</p>
 <aside class="notes">
 <p>▶ Script: cell “<span class="citation" data-cites="simd">@simd</span>: permission to reassociate”. Benchmark the same vc as in the previous table. Reordering the reduction enables SIMD and independent accumulators. The assertion is a check on this input; numerical tolerances must be justified for the application.</p>
@@ -952,7 +981,7 @@ add_int(%1, 1)</code></pre>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-
+<p>▶ Follow along: <a href="https://colab.research.google.com/github/epilliat/epilliat.github.io/blob/master/docs/teaching/parallel_computing/python/1_compilation_and_types_python.ipynb" class="py">Python</a> (<a href="../python/1_compilation_and_types_python.ipynb">download</a>) · <a href="../scripts/1_compilation_and_types.jl" class="jl">Julia</a></p>
 </div>
 </div></div>
 

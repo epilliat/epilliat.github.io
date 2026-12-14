@@ -2,6 +2,7 @@
 # Threads & concurrency — tasks, execution resources and local reductions
 # ⚠ KEEP IN SYNC with `pluto/3_threads_and_concurrency.jl` (same code, two formats).
 # Cells: `#%%` (Alt+Enter in VS Code). Needs BenchmarkTools. COURSE_LIVE_IO=0 uses labelled simulated waits for Part A.
+# ▶ Numbered sections match the ▶ badges on the slides and the Python notebook.
 # =============================================================================
 
 #%% 0. Getting started
