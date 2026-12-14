@@ -96,7 +96,7 @@ end
 
 # ╔═╡ 97acf5d7-5b90-4b3a-a2b9-ffdda2d75a52
 md"""
-Full experiment (5 variants, 2000 calls): `experiences/warmup_jit/`. The numpy side (fast inside, slow in a Python loop): `python/1_compilation_and_types_python.ipynb`.
+The numpy side (fast inside, slow in a Python loop): `python/1_compilation_and_types_python.ipynb`.
 """
 
 # ╔═╡ d02cd083-dea1-417f-a941-8eac616197a6

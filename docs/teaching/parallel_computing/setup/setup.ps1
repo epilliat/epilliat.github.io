@@ -1,6 +1,7 @@
 <#
 =============================================================================
  Parallel computing course (ENSAI) - environment setup for Windows
+ Written by an AI agent (Claude). Problem? Email setup.log to emmanuel.pilliat@ensai.fr
 =============================================================================
  Run in PowerShell (no administrator rights needed):
      powershell -ExecutionPolicy Bypass -File setup.ps1           # install what is missing, then check
@@ -330,6 +331,9 @@ miss = filter(p -> !(p in have), want)
 foreach(p -> println("already installed: ", p), setdiff(want, miss))
 isempty(miss) || (println("adding: ", join(miss, ", ")); Pkg.add(miss))
 Pkg.precompile()
+if "IJulia" in want
+    try; @eval using IJulia; IJulia.installkernel("Julia"); catch e; @warn e; end
+end
 "@
     if (Invoke-Logged $script:Julia @('--startup-file=no', $jl)) { Ok "Julia packages ready: $($JuliaPkgs -join ' ')" }
     else { Bad "Julia package installation failed (see $Log)" }
@@ -418,7 +422,8 @@ assert f(10) == 45
         return $true
     }
     Write-Host 'Something is missing.' -ForegroundColor Red -NoNewline
-    Write-Host " Show the [FAIL] lines (and $Log) to the teacher."
+    Write-Host " Email the [FAIL] lines and $Log"
+    Write-Host '  to emmanuel.pilliat@ensai.fr (this script was written by an AI agent and will be fixed).'
     Write-Host '  Meanwhile, the notebooks run on Colab (links in the slide footer).'
     return $false
 }
