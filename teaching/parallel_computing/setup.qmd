@@ -1,0 +1,107 @@
+---
+title: "Setup — Julia and Python for the whole course"
+sidebar: false
+resources:
+  - setup/setup.ps1
+  - setup/setup.sh
+---
+
+[← Course](index.qmd) · [Session plan](sessions.qmd)
+
+**Run it once, at the start of session 1.** It takes 10–15 minutes, mostly downloads and
+compilation, so let it run while the course continues. It never needs administrator rights,
+does not touch your other Python or Anaconda installations, and can be run again safely:
+it only installs what is missing.
+
+## 1. Run the script
+
+### ![](slides/img/os-windows.svg){height="1.1em" fig-alt=""} Windows
+
+Open **PowerShell** (Windows key, type `PowerShell`, Enter), paste this line, press Enter:
+
+```powershell
+irm https://epilliat.github.io/teaching/parallel_computing/setup/setup.ps1 -OutFile setup.ps1; powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+### ![](slides/img/os-apple.svg){height="1.1em" fig-alt=""} macOS
+
+Open **Terminal** (⌘ + Space, type `Terminal`, Enter), paste this line, press Enter:
+
+```bash
+curl -fsSL https://epilliat.github.io/teaching/parallel_computing/setup/setup.sh -o setup.sh && bash setup.sh
+```
+
+Works on Apple Silicon (M1–M4) and Intel Macs, with the default `zsh` shell.
+
+### ![](slides/img/os-ubuntu.svg){height="1.1em" fig-alt=""} Linux (Ubuntu, Debian, Fedora…)
+
+Open a **terminal** (Ctrl + Alt + T on Ubuntu), paste this line, press Enter:
+
+```bash
+curl -fsSL https://epilliat.github.io/teaching/parallel_computing/setup/setup.sh -o setup.sh && bash setup.sh
+```
+
+No `curl`? Use instead:
+
+```bash
+wget -qO setup.sh https://epilliat.github.io/teaching/parallel_computing/setup/setup.sh && bash setup.sh
+```
+
+### Download instead
+
+You can also download the file and run it yourself: [setup.ps1](setup/setup.ps1) (Windows) ·
+[setup.sh](setup/setup.sh) (macOS, Linux).
+
+## 2. Read the last lines
+
+- **`All set.`** You are done. Open a **new** terminal or VS Code window so that the
+  changes are taken into account.
+- **`Something is missing.`** Show the `[FAIL]` lines to the teacher. The full log is in
+  `parallel_computing/setup.log` in your home folder. Meanwhile, use the Colab links in the
+  slide footer: they need no installation.
+
+## What it installs
+
+| | What | Where |
+|---|---|---|
+| **Julia** ≥ 1.10 | kept if already installed; otherwise installed with `juliaup`, or as a portable Julia if the Microsoft Store is blocked | your user account |
+| Julia packages | `BenchmarkTools`, `Pluto`, `IJulia`; `CUDA` only if an NVIDIA GPU is detected | default Julia environment |
+| **Python 3.12** | one environment for the course, created with `uv` | `parallel_computing/.venv` in your home folder |
+| Python packages | `numpy`, `numba`, `matplotlib`, `threadpoolctl`, `ipykernel`, `jupyterlab` | that environment only |
+| Threads | `JULIA_NUM_THREADS=auto`: Julia uses all your cores | user setting |
+| VS Code | Julia, Python and Jupyter extensions, if VS Code is installed | VS Code |
+
+About 1.5 GB of free disk space is needed.
+
+## Afterwards
+
+- **Julia:** in a new terminal, type `julia`, then `Threads.nthreads()`: it should be more than 1.
+- **Python in VS Code:** open a notebook, click *Select Kernel* and choose **Python (parallel course)**.
+- **Check later** without installing anything: run the script again with `-Check` (Windows)
+  or `--check` (macOS, Linux).
+
+## Options
+
+Add them at the end of the command, e.g. `bash setup.sh --with-torch` or
+`powershell -ExecutionPolicy Bypass -File .\setup.ps1 -WithTorch`.
+
+| Windows | macOS / Linux | Effect |
+|---|---|---|
+| `-WithTorch` | `--with-torch` | PyTorch, for session 3 (GPU). CPU version if there is no NVIDIA GPU |
+| `-WithLlm` | `--with-llm` | `transformers` too, for the optional LLM activity (needs an NVIDIA GPU) |
+| `-NoPluto` | `--no-pluto` | skip Pluto (faster) |
+| `-NoJupyter` | `--no-jupyter` | skip JupyterLab and IJulia (VS Code notebooks still work) |
+
+## If something goes wrong
+
+- **macOS opens a window "install the command line developer tools"**: click *Install* (or
+  *Cancel*: the script does not need them), then run the command again.
+- **"Running scripts is disabled on this system"**: you ran `.\setup.ps1` directly. Use the full
+  command above: `powershell -ExecutionPolicy Bypass -File .\setup.ps1`.
+- **Downloads fail on the school network**: try again on another network (phone sharing), or
+  continue on Colab today and run the script at home.
+- **An old Julia is still used** after installation: open a new terminal. If `julia --version`
+  is still below 1.10, uninstall the old version.
+- **No local installation possible at all**: Python notebooks run on Colab (footer links), and
+  Colab also has a Julia runtime (*Runtime → Change runtime type → Julia*). Speedup measurements
+  there are not representative: few CPU cores.
