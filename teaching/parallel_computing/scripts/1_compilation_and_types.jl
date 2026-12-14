@@ -37,7 +37,6 @@ let                                 # let … end = a local scope
     times = [@elapsed(fb[1](v)) for _ in 1:10]
     println("ms per call: ", round.(times .* 1e3, digits=3))
 end
-# Full experiment (5 variants, 2000 calls): experiences/warmup_jit/.
 # numpy side (fast inside, slow in a Python loop): python/1_compilation_and_types_python.ipynb.
 
 #%% 2. Measuring properly — first call and warmed-up call

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  Parallel computing course (ENSAI) — environment setup for macOS and Linux
+#  Written by an AI agent (Claude). Problem? Email setup.log to emmanuel.pilliat@ensai.fr
 #  Compatible with the bash 3.2 shipped with macOS (no bash 4 features).
 # =============================================================================
 #  Run in a terminal:
@@ -78,7 +79,7 @@ version_ge() {
   for i in 0 1 2; do
     local x=${a[i]:-0} y=${b[i]:-0}; x=${x%%[!0-9]*}; y=${y%%[!0-9]*}
     x=${x:-0}; y=${y:-0}
-    (( x > y )) && return 0; (( x < y )) && return 1
+    (( 10#$x > 10#$y )) && return 0; (( 10#$x < 10#$y )) && return 1
   done; return 0
 }
 
@@ -311,7 +312,10 @@ setup_julia() {
       miss = filter(p -> !(p in have), want)
       foreach(p -> println(\"already installed: \", p), setdiff(want, miss))
       isempty(miss) || (println(\"adding: \", join(miss, \", \")); Pkg.add(miss))
-      Pkg.precompile()"; then
+      Pkg.precompile()
+      if \"IJulia\" in want
+        try; @eval using IJulia; IJulia.installkernel(\"Julia\"); catch e; @warn e; end
+      end"; then
     ok "Julia packages ready: ${JULIA_PKGS[*]}"
   else
     bad "Julia package installation failed (see $LOG)"; FAILURES=$((FAILURES+1))
@@ -419,7 +423,8 @@ assert f(10) == 45' >>"$LOG" 2>&1; then ok "numba compiles a function"
     echo "            or terminal: $VENV/bin/python"
     [ "$WITH_JUPYTER" = 1 ] && echo "            JupyterLab: $VENV/bin/jupyter lab"
   else
-    printf '%sSomething is missing.%s Show the [FAIL] lines (and %s) to the teacher.\n' "$R$B" "$N" "$LOG"
+    printf '%sSomething is missing.%s Email the [FAIL] lines and %s\n' "$R$B" "$N" "$LOG"
+    echo "  to emmanuel.pilliat@ensai.fr (this script was written by an AI agent and will be fixed)."
     echo "  Meanwhile, the notebooks run on Colab (links in the slide footer)."
     return 1
   fi

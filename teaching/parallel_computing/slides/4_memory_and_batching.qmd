@@ -17,16 +17,8 @@ css: ../../../styles.css
 
 :::{.nonincremental}
 1. Distinguish **access latency** from processing rate.
-2. Test **loop order** against the array layout. [Locality activity](#a4)
-3. Choose a **batch size** using time and memory constraints. [Batching activity](#a5)
-:::
-
-. . .
-
-[Optional references](#appendix)
-
-::: {.legend}
-▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
+2. Test **loop order** against the array layout.
+3. Choose a **batch size** using time and memory constraints.
 :::
 
 ::: {.notes}
@@ -229,7 +221,7 @@ The sum is mathematically unchanged, but floating-point rounding can depend on t
 - **Question:** which index should vary fastest for this array?
 - **Predict:** the faster order, then inspect `A.strides`.
 - **Do:** write the compiled loop; check within tolerance; time both.
-- **Write down:** speedup · contiguous index · [measurement protocol](1_compilation_and_types.qmd#/card)
+- **Write down:** speedup · contiguous index · measurement protocol
 :::
 
 . . .
@@ -244,7 +236,6 @@ answers: put one Python and one Julia result side by side in the debrief.
 Python uses Numba-compiled loops so the interpreter does not dominate the comparison.
 Compile/warm up before timing. Those who finish early: shrink the matrix and observe whether the gap decreases.
 :::
-
 
 ## Loop order and memory layout {#a4-debrief}
 
@@ -329,7 +320,7 @@ of examples fixed. Both compare with individual matrix-vector products.
 - **Question:** 128 examples, one by one or in batches: which batch size gives the best throughput?
 - **Predict:** `B` = 1, 8, 64.
 - **Do:** write the batched product; check within tolerance.
-- **Write down:** time/example · buffers · choice of `B` · [protocol](1_compilation_and_types.qmd#/card)
+- **Write down:** time/example · buffers · choice of `B` · protocol
 :::
 
 . . .
@@ -342,7 +333,6 @@ of examples fixed. Both compare with individual matrix-vector products.
 Same reference as the slides: one matrix-vector product per example, BLAS threads fixed to 1
 and recorded. The smaller W is deliberate (time, memory on Colab). Do not announce a direction.
 :::
-
 
 ## Batching: measured speedups {#a5-debrief}
 
@@ -484,4 +474,4 @@ per byte, not a measured bandwidth. Timing still matters for application latency
 normalizes different amounts of arithmetic for a throughput comparison.
 :::
 
-[Back to the chapter](#path) · [Next: GPU](5_gpu.qmd)
+[Next: GPU](5_gpu.qmd)

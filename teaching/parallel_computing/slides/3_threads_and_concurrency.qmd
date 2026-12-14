@@ -22,14 +22,6 @@ css: ../../../styles.css
 
 > Overlap **I/O waits**; distribute **independent computations** across cores.
 
-. . .
-
-[Waiting activity](#a3a) · [Shared counter](#a3b) · [π in batches](#a3c) · [Optional examples](#appendix)
-
-::: {.legend}
-▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
-:::
-
 ::: {.notes}
 Session 2, three hours.
 Start with a short recall of correctness, first-call time and timed scope. Concurrency is not
@@ -134,7 +126,7 @@ This is the structure the activity asks for. `asyncio.gather` is the coroutine v
 - **Question:** 20 downloads, one by one or all at once: how long?
 - **Predict:** both times.
 - **Do:** write the concurrent submission; check you get the **same 20 values**.
-- **Write down:** both times · speedup · real or simulated · [protocol](1_compilation_and_types.qmd#/card)
+- **Write down:** both times · speedup · real or simulated · protocol
 :::
 
 . . .
@@ -164,7 +156,6 @@ Internet benchmark. Python and Julia use different endpoints: no cross-language 
 Limits: server, bandwidth, connection setup, the slowest request. The last question is the
 bridge to Part B: let them commit to an answer before the next slide.
 :::
-
 
 # Part B — execute computations simultaneously {style="text-align: center;"}
 
@@ -343,7 +334,6 @@ before B reads): the bug is intermittent, which is why it survives testing.
 Then ask how each task could return a local count. The following visualization shows that reduction.
 :::
 
-
 ## π: local counts and reduction {#pi-workers}
 
 . . .
@@ -359,7 +349,7 @@ to one batch; each row reports its count. Reset and Run to see the counts accumu
 This is a schematic partition, not a scheduling or performance simulation. Real seeded tasks
 may generate different samples when the partition changes. The Python activity instead keeps
 eight seeded jobs fixed and varies only the process-worker count.
-Static version of this figure: ../images/lots_reduce.svg.
+Static version of this figure: [lots_reduce.svg](../images/lots_reduce.svg).
 :::
 
 ## Return local counts, then reduce {#reduce}
@@ -450,7 +440,7 @@ local activity files are intended to run cell by cell in VS Code/Jupyter.
 - **Question:** eight batches on 1, 2, 4 processes: what speedups?
 - **Predict:** the three speedups.
 - **Do:** write the submission and the reduction; check the count.
-- **Write down:** times · speedups · one explanation · [protocol](1_compilation_and_types.qmd#/card)
+- **Write down:** times · speedups · one explanation · protocol
 :::
 
 . . .
@@ -484,7 +474,6 @@ The Julia activity uses task-local random draws without fixing seeds, so it chec
 separately and assesses π statistically. Do not promise identical random samples across its runs.
 :::
 
-
 # Part D — explain the speedup {style="text-align: center;"}
 
 ## Scaling: measurements before explanations
@@ -508,8 +497,8 @@ Course machine:
 ::: {.notes}
 ▶ Script: cell "Speedup vs nthreads". Efficiency here is speedup divided by the worker-thread
 count, not a percentage of hardware utilization. Hardware threads can share a physical core.
-1/2/4: one Julia process per point in experiences/threads_scaling/. The 22-thread observation
-comes from another reference run. These rounded observations are not one homogeneous scaling sweep.
+The 1/2/4 and 22-thread values come from different reference runs: rounded observations,
+not one homogeneous scaling sweep.
 :::
 
 ## Amdahl: a reference model
@@ -598,7 +587,7 @@ worker resources and which data is shared. Do not equate the number of tasks and
 - **Question:** one request takes 0.2 s. Two at once? Twenty?
 - **Predict:** each cell before running it.
 - **Do:** write `fetch_all`; then swap `concurrent` for `serial`.
-- **Write down:** your times · where the waiting happened. 📋 [card](1_compilation_and_types.qmd#/card)
+- **Write down:** your times · where the waiting happened. 📋 card
 :::
 
 . . .

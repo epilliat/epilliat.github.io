@@ -16,18 +16,14 @@ css: ../../../styles.css
 ## Measure, check, pick what to speed up {#path}
 
 :::{.nonincremental}
-1. Explain **first-call and warmed-up times**. [Loop activity](#a1)
+1. Explain **first-call and warmed-up times**.
 2. Record a **measurement protocol** and check the result.
-3. Speed up the stage that takes **most of the time**. [Diagnostic activity](#a2)
+3. Speed up the stage that takes **most of the time**.
 :::
 
 . . .
 
-[Previous: Julia syntax](0_julia_basics.qmd) · Optional: [compiler](#appendix-compiler), [SIMD](#appendix-simd)
-
-::: {.legend}
-▶ N = run section N of the follow-along files (bottom of the screen) · ✏️ = activity files
-:::
+[Previous: Julia syntax](0_julia_basics.qmd)
 
 ::: {.notes}
 Session 1, minutes 25–140. The first activity precedes all curves and reference times.
@@ -120,7 +116,6 @@ Walk around: the usual blocker is `range(x.shape[0])` inside numba, not the idea
 ![](../images/warmup_first_vs_later.png){.fragment width="82%"}
 :::
 
-
 ## Debrief: first call and warmed-up calls {#a1-debrief}
 
 . . .
@@ -140,8 +135,7 @@ Course laptop, **10⁶ Float64**, time per call:
 > Which variants pay a first-call cost?
 
 ::: {.notes}
-Warmed-up median = median of the last 10% of calls. Values recomputed from the existing
-experiences/warmup_jit/results/warmup_*.csv traces.
+Warmed-up median = median of the last 10% of calls.
 2000 calls per fast variant; 200 for pure Python. The first-call column is the first sample.
 Do not compare class-machine times with the reference as evidence of a language effect.
 A compilation effect is compatible with the initial spikes; CPU/cache warmup also affects timings.
@@ -234,7 +228,7 @@ BenchmarkTools performs warmup and repeated evaluations; explain globals in the 
 > Use the **same machine** to compare implementations.
 
 ::: {.notes}
-The stable #card anchor is reused by activities throughout the course. Threads include BLAS
+Threads include BLAS
 threads as well as workers. Record dependencies/versions. Common scope differences: generation,
 compilation, pool startup and transfers. Record both the result check and the timing protocol.
 :::
@@ -317,7 +311,7 @@ The same model is used later for parallel work in Amdahl's law.
 - **Question:** which stage should we optimize?
 - **Predict:** the whole-program speedup from the baseline timings.
 - **Do:** implement, check the output, then measure.
-- **Write down:** stage times · local/overall speedups · [protocol](#card).
+- **Write down:** stage times · local/overall speedups · protocol.
 :::
 
 . . .
@@ -358,7 +352,7 @@ allocation, changed data movement or work shifted to another stage.
 
 . . .
 
-> **Next:** [Dispatch, types, and performance](2_dispatch_vs_oop.qmd) · [Reference experiment](https://github.com/epilliat/epilliat.github.io/tree/master/teaching/parallel_computing/experiences/warmup_jit)
+> **Next:** [Dispatch, types, and performance](2_dispatch_vs_oop.qmd)
 
 # Optional — type specialization {#appendix-compiler style="text-align: center;"}
 
@@ -435,7 +429,6 @@ lea     rax, [2*rdi + 1]
 - One line, **two native functions**
 - Types **known at compile time**: no type check in the native code
 - Unknown types: **type-unstable** code (dispatch module)
-
 
 ## Inspecting the π estimator's types
 ::: {.run .jl}
@@ -576,4 +569,3 @@ Reordering the reduction enables SIMD and independent accumulators. The assertio
 on this input; numerical tolerances must be justified for the application.
 :::
 
-[Reflection script](../experiences/sum_vs_size/reflection.jl) · [Back to the chapter](#path)
