@@ -203,7 +203,7 @@ on their actual argument types: the issue here is information available inside t
 
 # ╔═╡ d2000000-0000-4a00-8000-00000000000f
 md"""
-## Session 1 exit ticket
+## Conclusion
 
 “Python: 0.31 s on my laptop. Julia: 0.004 s on a server. Julia is 77× faster.”
 Which three checks are needed for a fair comparison?
